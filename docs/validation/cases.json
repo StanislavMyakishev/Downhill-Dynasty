@@ -1139,8 +1139,8 @@
     "title": "Online motion and recovery",
     "source": "L Multiplayer",
     "owner": "public/motion.js",
-    "steps": "Replay a two-rider slalom at 60 and 120 Hz, wall falls from three angles for both slots, 72 ordered streams, interrupt a rider, claim the seat and retry the old token.",
-    "expected": "No backward travel during slalom, displayed steering acceleration at most 125 m/s², no sustained side inversion, reversed knees or crossed feet and ankle travel under 13 cm per fall frame at 60 Hz. Preserve authoritative outcomes and seat recovery.",
+    "steps": "Replay a two-rider slalom at 60 and 120 Hz, an interrupted 12 Hz render loop, crowded steering reversal, steady and burst delivery of wall falls from three angles for both slots, 72 ordered streams, interrupt a rider, claim the seat and retry the old token.",
+    "expected": "No consecutive opposite steering changes both over 1 m/s at 60 Hz. No backward travel during slalom or short stalls, displayed steering acceleration at most 125 m/s², no sustained side inversion, reversed knees or crossed feet and ankle travel under 13 cm per fall frame at 60 Hz. Preserve authoritative outcomes and seat recovery.",
     "command": "node tests/multiplayer/wiggle.js && node tests/multiplayer/fall-view.js && node tests/multiplayer/network.js",
     "priority": "P0",
     "checks": [

@@ -1,5 +1,54 @@
 import { clamp, tick, trackLimit } from "./sim.js";
 
+// Catch up a little faster than real time without jumping to the next
+// packet's pelvis. The path uses zero-based samples, after each 60 Hz tick.
+function falling(r, old, dt, history, i) {
+  if (
+    !old?.crash ||
+    old.crash < r.crash ||
+    !r.wreck.length ||
+    r.wreck.length !== old.wreck.length
+  )
+    return r;
+  const crash = Math.max(r.crash, old.crash - dt * 1.08);
+  if (crash === r.crash) return r;
+  let left = old,
+    right = r;
+  for (const packet of history) {
+    const next = packet.g.riders[i];
+    if (
+      !next?.crash ||
+      next.wreck.length !== r.wreck.length ||
+      next.crash > left.crash
+    )
+      continue;
+    if (next.crash < crash) {
+      right = next;
+      break;
+    }
+    left = next;
+  }
+  const u = (left.crash - crash) / (left.crash - right.crash || 1);
+  return {
+    ...r,
+    crash,
+    wreck: r.wreck.map((part, j) => {
+      const a = left.wreck[j],
+        b = right.wreck[j],
+        copy = { ...part };
+      for (const k of ["s", "x", "y", "angle", "settledTilt"])
+        copy[k] = a[k] + (b[k] - a[k]) * u;
+      if (part.path) {
+        const remaining = (crash - r.crash) * 60;
+        const frame = part.path.at(-1)?.[0] - remaining;
+        copy.path = part.path.filter(([n]) => n <= Math.ceil(frame - 1e-6));
+        copy.phase = clamp(1 + frame - Math.ceil(frame - 1e-6), 0, 1);
+      }
+      return copy;
+    }),
+  };
+}
+
 // Only copy presentation fields from speculative physics. Rewards, contact,
 // finish, combat and respawn always come from the authoritative packet.
 export function motion() {
@@ -12,7 +61,9 @@ export function motion() {
     jitter = 0,
     local,
     steps,
-    baseTime;
+    baseTime,
+    steeringRate = 0,
+    sideCorrection = 0;
   const stats = { ack: 0, error: 0, buffer: 50 };
   return {
     stats,
@@ -39,7 +90,20 @@ export function motion() {
     },
     frame(g, id, received, now) {
       const dt = last ? (now - at) / 1000 : 0;
-      if (dt > 0.25 || dt < 0) {
+      // Hold the last rendered state through a brief delivery stall. Rolling
+      // back to a packet behind prediction made the camera reverse.
+      if (
+        last &&
+        dt >= 0 &&
+        g.t >= 0 &&
+        !g.done &&
+        now - received > 250 &&
+        now - received < 750 &&
+        !g.riders[id].crash &&
+        !g.riders[id].finish
+      )
+        return { ...g, riders: last, t: clock, cameraDelta: 0 };
+      if (dt > 0.75 || dt < 0) {
         last = null;
         local = null;
       }
@@ -78,8 +142,11 @@ export function motion() {
       const b = history[hi]?.g ?? a;
       const u =
         a && b && b.t > a.t ? clamp((sample - a.t) / (b.t - a.t), 0, 1) : 1;
+      if (!last || self.crash || last[id]?.crash || dt > 0.1)
+        steeringRate = sideCorrection = 0;
       const riders = g.riders.map((r, i) => {
-        if (r.finish || r.crash) return r;
+        if (r.crash) return falling(r, last?.[i], dt, history, i);
+        if (r.finish) return r;
         if (i !== id) {
           const l = a?.riders[i],
             h = b?.riders[i];
@@ -133,9 +200,23 @@ export function motion() {
             // Bound correction separately from physical steering. Forward
             // packet jitter must never amplify side-to-side movement.
             const response = 1 - Math.exp(-37 * dt);
-            out.dx = old.dx + clamp((source.dx - old.dx) * response, -125 * dt, 125 * dt);
+            // A nearby rider can change a predicted push before the input
+            // is acknowledged. Ease the acceleration through zero.
+            // Start unwinding the lean before reaching a hard trail edge.
+            const room = Math.max(
+              0,
+              trackLimit(out.s) - Math.sign(source.dx) * old.x
+            );
+            const cap = Math.sqrt(2 * 125 * room);
+            const goal = clamp(source.dx, -cap, cap);
+            const rate = clamp(((goal - old.dx) * response) / dt, -125, 125);
+            steeringRate += clamp(rate - steeringRate, -4800 * dt, 4800 * dt);
+            out.dx = old.dx + steeringRate * dt;
             const travel = old.x + out.dx * dt;
-            out.x = travel + clamp((source.x - travel) * mix, -6 * dt, 6 * dt);
+            const correction = clamp(((source.x - travel) * mix) / dt, -6, 6);
+            sideCorrection +=
+              (correction - sideCorrection) * (1 - Math.exp(-45 * dt));
+            out.x = travel + sideCorrection * dt;
           }
         }
         const edge = trackLimit(out.s);

@@ -1127,6 +1127,8 @@ export function draw(g, id, menu) {
           const length = rig.points.get(lower).length + foot.length;
           desired.clampLength(0.52, length * 0.95);
           foot.offset ??= restingLeg(side);
+          foot.from ??= V();
+          foot.from.copy(foot.offset);
           foot.offset.lerp(desired, 1 - Math.exp(-12 / 60));
         }
         if (head) integrate(head, neck.getWorldPosition(V()));
@@ -1141,8 +1143,11 @@ export function draw(g, id, menu) {
         if (side) {
           // The knee hinge follows the pelvis throughout the tumble.
           const q = pivot.getWorldQuaternion(new T.Quaternion());
-          const target = (hand?.offset ?? restingLeg(side)).clone()
-            .applyQuaternion(q).add(origin);
+          // Sample between fixed solver ticks when packet timing is uneven.
+          const offset = hand?.from
+            ? hand.from.clone().lerp(hand.offset, person.phase ?? 1)
+            : restingLeg(side);
+          const target = offset.applyQuaternion(q).add(origin);
           const pole = V(side * 0.12, 0, 1).applyQuaternion(q).add(origin);
           solve(upper, lower, tip, target, pole);
           continue;

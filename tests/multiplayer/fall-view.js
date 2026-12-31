@@ -27,7 +27,7 @@ function inspect() {
 }
 async function replay() {
   const { pack, unpack } = await import("/stream.js");
-  window.runFall = (who, side) => {
+  window.runFall = (who, side, burst) => {
     const server = race("coop", 2, 2400);
     server.t = 2;
     Object.assign(server.riders[who], {
@@ -55,7 +55,7 @@ async function replay() {
       for (let frame = 0; frame < 110; frame++) {
         time += 1000 / 60;
         tick(server, [4, 4]);
-        if (frame % 3 === 0) {
+        if (burst ? frame % 6 < 2 : frame % 3 === 0) {
           wire = base
             ? unpack(JSON.parse(JSON.stringify(pack(server, base))), wire)
             : structuredClone(server);
@@ -105,34 +105,46 @@ await serve(async (url) => {
     await page.waitForFunction(() => window.runFall && window.measure);
     let failed = 0;
     for (const id of [0, 1])
-      for (const side of [0, -1, 1]) {
-        const rows = await page.evaluate(
-          ([i, s]) => window.runFall(i, s),
-          [id, side]
-        );
-        if (process.env.TEST_DIR)
-          writeFileSync(
-            join(process.env.TEST_DIR, "fall-" + id + "-" + side + ".json"),
-            JSON.stringify(rows)
+      for (const side of [0, -1, 1])
+        for (const burst of [false, true]) {
+          const rows = await page.evaluate(
+            ([i, s, burst]) => window.runFall(i, s, burst),
+            [id, side, burst]
           );
-        let bad = 0,
-          peak = 0;
-        for (const [i, row] of rows.entries())
-          for (const [j, leg] of row.entries()) {
-            if (leg.side < 0 || leg.forward < 0) bad++;
-            if (i)
-              peak = Math.max(
-                peak,
-                Math.hypot(
-                  ...leg.ankle.map((x, k) => x - rows[i - 1][j].ankle[k])
-                )
-              );
-          }
-        const inverted = rows.filter(row => row[0].up < -0.35).length;
-        console.log({ id, side, frames: rows.length, bad, peak, inverted });
-        if (side && inverted > 0) failed++;
-        if (rows.length < 65 || bad || !(peak < 0.13)) failed++;
-      }
+          if (process.env.TEST_DIR)
+            writeFileSync(
+              join(
+                process.env.TEST_DIR,
+                (burst ? "burst-" : "fall-") + id + "-" + side + ".json"
+              ),
+              JSON.stringify(rows)
+            );
+          let bad = 0,
+            peak = 0;
+          for (const [i, row] of rows.entries())
+            for (const [j, leg] of row.entries()) {
+              if (leg.side < 0 || leg.forward < 0) bad++;
+              if (i)
+                peak = Math.max(
+                  peak,
+                  Math.hypot(
+                    ...leg.ankle.map((x, k) => x - rows[i - 1][j].ankle[k])
+                  )
+                );
+            }
+          const inverted = rows.filter((row) => row[0].up < -0.35).length;
+          console.log({
+            id,
+            side,
+            burst,
+            frames: rows.length,
+            bad,
+            peak,
+            inverted,
+          });
+          if (side && inverted > 0) failed++;
+          if (rows.length < 65 || bad || !(peak < 0.13)) failed++;
+        }
     assert.equal(failed, 0);
   } finally {
     await browser.close();

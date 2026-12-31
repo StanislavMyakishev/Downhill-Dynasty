@@ -34,7 +34,7 @@ Run `npm run validate` for the short checks and [the candidate review](../valida
 
 ## M4 · Responsive online riding (MP05)
 
-A rider sees movement while waiting for confirmation. This local design keeps the M1 server authoritative. The browser replays up to 18 simulation steps on a copy and smooths nearby corrections. The 55–140 ms remote buffer absorbs jitter. On a gap over 250 ms, show the authoritative state. Only the server grants points, confirms contact and spends ammunition.
+A rider sees movement while waiting for confirmation. This local design keeps the M1 server authoritative. The browser replays up to 18 simulation steps on a copy and smooths nearby corrections. The 55–140 ms remote buffer absorbs jitter. For a delivery gap over 250 ms, hold the last displayed motion until a fresh packet or the 750 ms authority fallback. A confirmed fall or finish takes priority. Only the server grants points, confirms contact and spends ammunition.
 
 During a running race an opted-in rider may reclaim their neutral slot for 15 seconds using a private single-use token. Keep the tab open. A rematch invalidates old reservations. Never record invitation URLs, seat tokens or host keys. Legacy clients retain the original behavior. A compact client receives periodic complete states and a fresh baseline after congestion. The ordinary rate is 20 updates per second.
 
@@ -59,10 +59,28 @@ with CHROME configured. For front and both side impacts require at least
 in tumbling pelvis space. No foot crosses center, no projected knee bends
 backward and ankle displacement stays under 0.13 m per frame. Check
 ground contact and recovery separately in the M5 visual review. The limb
-solver consumes only pelvis history up to the displayed instant.
+solver brackets the displayed instant with fixed-tick samples and interpolates ankle offsets between them.
 
 For side swipes only, the shoulder rolls into a slide as angular travel
 passes 1 to 2.2 radians. Reject any side-impact sample whose pelvis up
 vector has a world vertical component below −0.35. Head-on pitching over
 the bars is a separate response. The previous free spin left the two
 side fixtures inverted for 39 and 41 of 81 frames.
+
+### MP05 · Bursts during falls and crowded starts
+
+Observed on Frankfurt c2451aa. During a direction change, a predicted rider
+push and its correction could reverse the bike lean between consecutive
+frames. The local presentation limits the rate of change of lateral
+acceleration to 4800 m/s³ and starts unwinding at a shoulder. For the
+60 Hz reversal fixture reject consecutive opposing changes each above
+1 m/s. A deliberate reversal must still turn the bike. Confirm a gap
+through 480 ms never rewinds the local bike, including at a 12 Hz draw rate.
+
+Packet arrival used to restart a 50 ms blend, so two packets arriving
+one frame apart could advance the limbs by several ticks. The displayed
+fall now tracks the authoritative timer at up to 1.08 seconds per second.
+Interpolate between poses in the history and retain the same 13 cm limit
+for both steady delivery and alternating one- and five-tick intervals.
+Remount and rescue still take effect as soon as the server confirms them.
+These are client timing choices. Scoring and collisions remain unchanged.
