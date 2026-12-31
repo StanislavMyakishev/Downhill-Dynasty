@@ -40,6 +40,14 @@ const renderer = new T.WebGLRenderer({
 });
 renderer.setSize(512, 448, false);
 const present = display(renderer);
+let detail=3, passes=0;
+export function quality(next){
+  if(next===detail)return;
+  detail=next;
+  present.scale([1,.7,.85,1][detail]);
+  renderer.shadowMap.autoUpdate=detail===3;
+  renderer.shadowMap.needsUpdate=true;
+}
 scene.background = new T.Color(0x9ac4ce);
 scene.fog = new T.Fog(0x93afbb, 23, 148);
 scene.add(new T.HemisphereLight(0xfff9ef, 0xa8a3ab, 1.65));
@@ -950,7 +958,7 @@ export function draw(g, id, menu) {
       root.visible = shade.visible = false;
     riders[a.i].dust.forEach((particle, j) => {
       const u = (g.t * 1.75 + j / 4 + a.i * 0.17 + 10) % 1;
-      particle.visible = root.visible && a.v > 10 && a.h < 0.2 && a.s - d < 35;
+      particle.visible = (detail>1 || j%2===0) && root.visible && a.v > 10 && a.h < 0.2 && a.s - d < 35;
       if (!particle.visible) return;
       particle.position.copy(
         place(
@@ -1355,6 +1363,7 @@ export function draw(g, id, menu) {
     height: p.h + deck(d, p.x),
   };
   let dt = follow ? g.t - follow.time : 1;
+  if (g.cameraDelta != null && dt >= 0 && dt < .35) dt=g.cameraDelta;
   if (menu || !follow || dt < 0 || dt > 0.35 || Math.abs(d - follow.d) > 10)
     follow = { ...target };
   for (const [field, hz] of Object.entries({
@@ -1445,5 +1454,6 @@ export function draw(g, id, menu) {
   sky.visible = !cave || d > 1540;
   camera.lookAt(eye);
   camera.rotateZ(follow.roll);
+  if(detail<3 && ++passes%(detail===1?4:2)===0)renderer.shadowMap.needsUpdate=true;
   present(scene, camera, g.t, cave, p.v);
 }

@@ -1,6 +1,6 @@
 # Coverage by subsystem
 
-Run `2026-12-31T09-28-57.332Z` · release review complete · build `5c24313cc059`
+Run `2026-12-31T11-07-33.737Z` · release review complete · build `d2fe6b6d69e3`
 
 A suite pass applies only to the automated portion of a case. Manual work and missing features remain separate. See [principles](../principles/gameplay.md) for what each check establishes.
 
@@ -74,3 +74,4 @@ A suite pass applies only to the automated portion of a case. Manual work and mi
 | [QA01](reference.md#qa01) | Proof of detection | New | Passed · faults, browser | L Engineering | [tests/faults.js](../../tests/faults.js) | npm run validate |
 | [IN08](reference.md#in08) | First solo tutorial | New | Passed · core, browser | L Milestone 4 | [public/lessons.js](../../public/lessons.js) | npm run validate |
 | [TR10](reference.md#tr10) | Training and catalogue | New | Passed · core, browser | L Milestone 4 | [public/training.js](../../public/training.js) | npm run validate |
+| [MP05](reference.md#mp05) | Online motion and recovery | New | Passed · core | L Multiplayer | [public/motion.js](../../public/motion.js) | node tests/multiplayer/network.js |

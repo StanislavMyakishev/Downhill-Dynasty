@@ -1,3 +1,7 @@
+import { decode } from "./decoder.js";
+import { unpack } from "./stream.js";
+import { hotkey, monitor, packet, serverRate } from "./performance.js";
+import { quality } from "./view.js";
 import { coach } from "./lessons.js";
 import { training } from "./training.js";
 import { keyboard } from "./keyboard.js";
@@ -34,7 +38,7 @@ function playLine(k) {
   captionUntil = performance.now() / 1000 + Math.max(0.7, zh.length * 0.09);
   subtitleTimer = setTimeout(
     () => ($("sub").innerText = ""),
-    live ? 2300 : 2000,
+    live ? 2300 : 2000
   );
   narrate(k);
 }
@@ -143,49 +147,76 @@ let generation = 0,
   lastUpdate = 0;
 setInterval(() => {
   // Lobbies are event-driven. Only a running race has a continuous snapshot stream.
-  if (!socket || !menu.hidden || socket.readyState !== 1) return;
+  if (restoring || !socket || !menu.hidden || socket.readyState !== 1) return;
   if (performance.now() - lastUpdate > 4500)
     socket.close(4006, "Connection lost. Create a new room.");
 }, 500);
 function roomSend(action) {
-  if (action.seq && socket?.readyState === 1) presentation.input(action.seq, action.key, performance.now());
-  if (socket?.readyState === 1)
+  if (action.seq && socket?.readyState === 1)
+    presentation.input(action.seq, action.key, performance.now());
+  if (!restoring && socket?.readyState === 1)
     socket.send(JSON.stringify({ ...action, generation }));
 }
-function connect(mode, join, access) {
+let seat,
+  roomId,
+  retryUntil = 0,
+  restoring = false;
+function connect(mode, join, access, resume) {
   if (socket) return;
+  if (!resume) {
+    seat = null;
+    retryUntil = 0;
+  }
+  restoring = !!resume;
   inputSeq = 0;
   $("options").hidden = true;
   msg.innerText = "CONNECTING…";
   socket = new WebSocket(
-    (location.protocol === "https:" ? "wss://" : "ws://") + location.host,
+    (location.protocol === "https:" ? "wss://" : "ws://") + location.host
   );
   const client = socket;
-  const timeout = setTimeout(() => disconnect({ reason: "Connection timed out. Try again." }), 15000);
+  const timeout = setTimeout(
+    () => disconnect({ reason: "Connection timed out. Try again." }),
+    15000
+  );
   socket.onopen = () =>
     socket.send(
       JSON.stringify({
         protocol: 51,
-        gzip: typeof DecompressionStream === "function",
+        compact: 1,
+        resume,
+        gzip: true,
         access,
         mode,
         join,
         end: +$("course").value,
-      }),
+      })
     );
-  // Preserve wire order across asynchronous decompression and rematches.
-  let reading = Promise.resolve();
-  socket.onmessage = ({data}) => {
-    reading = reading.then(async () => {
-      if (client !== socket) return;
-      const text = typeof data === "string" ? data :
-        await new Response(data.stream().pipeThrough(new DecompressionStream("gzip"))).text();
-      if (client === socket) receive(JSON.parse(text));
-    }).catch(() => disconnect({reason:"Room update failed. Please reload."}));
+  let serial;
+  client.binaryType = "arraybuffer";
+  socket.onmessage = ({ data }) => {
+    packet(data.byteLength ?? data.length);
+    let parsed;
+    try {
+      parsed = decode(data);
+    } catch {
+      return disconnect({code:4006,reason:"Invalid room update"});
+    }
+    receive(parsed);
   };
   function receive(m) {
     clearTimeout(timeout);
     if (m.denied) return disconnect({ code: m.denied, reason: m.reason });
+    serverRate(m.hz);
+    if (m.delta) {
+      if (serial + 1 !== m.serial)
+        return disconnect({ code: 4006, reason: "Missing update" });
+      m.g = unpack(m.delta, g);
+    }
+    serial = m.serial;
+    if (m.seat) seat = m.seat;
+    if (m.id) roomId = m.id;
+    retryUntil = 0;
     lastUpdate = performance.now();
     presentation.ack(m.ack);
     generation = m.generation;
@@ -194,12 +225,14 @@ function connect(mode, join, access) {
     roomReady = m.ready;
     connected = m.n;
     if (m.g) {
-      if (!menu.hidden || m.g.t < g.t - 1) begin(m.g);
+      if (restoring || !menu.hidden || m.g.t < g.t - 1) begin(m.g);
       else {
         previousSnapshot = g;
         receivedAt = performance.now();
         g = m.g;
       }
+      restoring = false;
+      presentation.snapshot(m.g, lastUpdate);
       return;
     }
     $("options").hidden = true;
@@ -212,15 +245,30 @@ function connect(mode, join, access) {
       m.n +
       "/4 • " +
       m.end +
-      " M · Invite expires in 10 min · No reconnect " +
+      " M · Invite expires in 10 min · 15 s race reconnect " +
       (!host ? " • WAITING FOR HOST" : "");
-  };
+  }
   socket.onclose = disconnect;
   function disconnect(e) {
     clearTimeout(timeout);
     if (socket !== client) return;
     client.onopen = client.onmessage = client.onclose = null;
     client.close();
+    if (seat && menu.hidden && [1006, 1001, 4006, 4000].includes(e.code)) {
+      retryUntil ||= performance.now() + 15000;
+      if (performance.now() + 600 < retryUntil) {
+        restoring = true;
+        clearInput();
+        setTimeout(() => {
+          if (socket === client) {
+            socket = null;
+            connect(mode, roomId, undefined, seat);
+          }
+        }, 500);
+        return;
+      }
+    }
+    restoring = false;
     msg.innerText = e.reason || "Disconnected";
     stopVoice();
     engine({ finish: true });
@@ -330,10 +378,10 @@ function standings() {
     a.finish && b.finish
       ? a.finish - b.finish
       : a.finish
-        ? -1
-        : b.finish
-          ? 1
-          : b.s - a.s,
+      ? -1
+      : b.finish
+      ? 1
+      : b.s - a.s
   );
   ordered.forEach((r, i) => {
     const el = document.createElement("div"),
@@ -342,7 +390,7 @@ function standings() {
       i + 1 + "　" + (r.i === id ? "YOU" : "RIDER " + (r.i + 1));
     el.append(
       name,
-      r.finish ? r.finish.toFixed(2) + " s" : Math.floor(r.s) + " m",
+      r.finish ? r.finish.toFixed(2) + " s" : Math.floor(r.s) + " m"
     );
     board.append(el);
   });
@@ -363,6 +411,7 @@ function syncKeys(now) {
   capturePedal(previous);
 }
 onkeydown = (e) => {
+  if ((e.code === "F3" || e.code === "F4") && hotkey(e)) return;
   if (guideUI.handle(e)) return;
   if ($("catalogue").open) {
     if (e.code === "Escape") {
@@ -473,7 +522,7 @@ function hud() {
         520,
         56,
         14,
-        "#fff",
+        "#fff"
       );
     if (next)
       label(
@@ -481,7 +530,7 @@ function hud() {
         520,
         leader ? 78 : 56,
         14,
-        "#d4f84d",
+        "#d4f84d"
       );
   }
   if (r.charge)
@@ -493,20 +542,20 @@ function hud() {
       r.missed
         ? "WIPEOUT"
         : r.settled
-          ? r.bank
-            ? "FINISH  +" + r.bank
-            : "FINISH"
-          : "LAND IT!",
+        ? r.bank
+          ? "FINISH  +" + r.bank
+          : "FINISH"
+        : "LAND IT!",
       300,
       86,
       30,
-      "#ffdb34",
+      "#ffdb34"
     );
   } else if (r.finish) {
     ctx.save();
     ctx.translate(
       0,
-      -310 * Math.max(0, 1 - (r.outro - r.settled - 2) * 2.7) ** 3,
+      -310 * Math.max(0, 1 - (r.outro - r.settled - 2) * 2.7) ** 3
     );
     let winner = sorted[0],
       won = g.mode === "coop" ? winner.i < g.humans : winner === r;
@@ -523,7 +572,7 @@ function hud() {
         " PTS",
       300,
       190,
-      22,
+      22
     );
     let done = g.riders
       .slice(0, g.humans)
@@ -533,12 +582,12 @@ function hud() {
         r.missed
           ? "ROUGH LANDING"
           : r.bank
-            ? "LANDED  +" + r.bank
-            : "COURSE CLEAR",
+          ? "LANDED  +" + r.bank
+          : "COURSE CLEAR",
         300,
         224,
         16,
-        "#ffc54d",
+        "#ffc54d"
       );
     }
     if (g.mode === "coop")
@@ -546,19 +595,19 @@ function hud() {
         g.bonus ? "TEAM BONUS +500" : done ? "NO BONUS" : "TEAM FINISH PENDING",
         300,
         223,
-        18,
+        18
       );
     label(
       socket && connected < 2
         ? "ROOM EMPTY  /  ESC FOR MENU"
         : !(socket ? roomReady : done)
-          ? "WAITING FOR RIDERS"
-          : host || !socket
-            ? "ENTER  /  REMATCH"
-            : "WAITING FOR HOST",
+        ? "WAITING FOR RIDERS"
+        : host || !socket
+        ? "ENTER  /  REMATCH"
+        : "WAITING FOR HOST",
       300,
       260,
-      17,
+      17
     );
     ctx.restore();
   } else {
@@ -582,7 +631,7 @@ function hud() {
             "power",
             "points",
             "weapon",
-          ].includes(event),
+          ].includes(event)
       );
     const notices = {
       save: r.save
@@ -601,26 +650,28 @@ function hud() {
     };
     const text =
       socket && performance.now() - lastUpdate > 1500
-        ? "NETWORK DELAY"
+        ? restoring
+          ? "RECONNECTING…"
+          : "NETWORK DELAY"
         : shot
-          ? "⚠  DODGE  /  躲避"
-          : r.stagger && !r.crash
-            ? "失衡  /  STAGGER"
-            : r.crash > 0
-              ? (r.wreck?.[0]?.kind === "front" || r.wreck?.[0]?.kind === "side"
-                  ? "WALL WIPEOUT"
-                  : "WIPEOUT") +
-                (r.lost ? "  LOST " + r.lost : "") +
-                (r.downgrade ? "  RANK DOWN" : "")
-              : r.trick
-                ? Math.abs(r.turn) === 2
-                  ? "360"
-                  : r.turn < 0
-                    ? "BACKFLIP"
-                    : "FRONT FLIP"
-                : r.wing
-                  ? "滑翔  /  GLIDE"
-                  : notices[recent?.[2]] || "";
+        ? "⚠  DODGE  /  躲避"
+        : r.stagger && !r.crash
+        ? "失衡  /  STAGGER"
+        : r.crash > 0
+        ? (r.wreck?.[0]?.kind === "front" || r.wreck?.[0]?.kind === "side"
+            ? "WALL WIPEOUT"
+            : "WIPEOUT") +
+          (r.lost ? "  LOST " + r.lost : "") +
+          (r.downgrade ? "  RANK DOWN" : "")
+        : r.trick
+        ? Math.abs(r.turn) === 2
+          ? "360"
+          : r.turn < 0
+          ? "BACKFLIP"
+          : "FRONT FLIP"
+        : r.wing
+        ? "滑翔  /  GLIDE"
+        : notices[recent?.[2]] || "";
     if (r.pending)
       label(r.combo.slice(-42) + "  +" + r.pending, 300, 80, 13, "#ffe249");
     if (text) label(text, 300, 46, 18, shot ? "#ffdb5b" : "#c3d3f0");
@@ -654,6 +705,7 @@ function controls(pad) {
   return next;
 }
 function loop(t) {
+  quality(monitor(t, presentation.stats, !!socket && menu.hidden));
   let dt = Math.min(0.35, (t - prev) / 1000);
   prev = t;
   if ((pause.open && !socket) || (trainer.active && trainer.stopped)) {
@@ -688,7 +740,7 @@ function loop(t) {
       }
       acc -= 1 / 60;
     }
-  } else if (socket.readyState === 1) {
+  } else if (!restoring && socket.readyState === 1) {
     do {
       const current = inputStep(next, trigger);
       if (current !== mask) roomSend({ key: current, seq: ++inputSeq });
@@ -716,12 +768,18 @@ function loop(t) {
       id,
       next,
       now,
-      speaking() || (voiceMuted() && now < captionUntil),
+      speaking() || (voiceMuted() && now < captionUntil)
     );
     if (line) playLine(line);
   }
   engine(g.riders[id]);
-  draw(socket ? presentation.frame(visualState(), id, receivedAt, performance.now()) : g, id, false);
+  draw(
+    socket
+      ? presentation.frame(visualState(), id, receivedAt, performance.now())
+      : g,
+    id,
+    false
+  );
   hud();
   requestAnimationFrame(loop);
 }

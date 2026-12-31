@@ -278,7 +278,7 @@ export function display(renderer) {
  }`,
   });
   output.add(new T.Mesh(new T.PlaneGeometry(2, 2), shader));
-  return (scene, cam, t, cave, speed) => {
+  const render = (scene, cam, t, cave, speed) => {
     if (renderer.domElement.style.imageRendering === "pixelated") {
       renderer.render(scene, cam);
       return;
@@ -291,4 +291,6 @@ export function display(renderer) {
     renderer.setRenderTarget(null);
     renderer.render(output, lens);
   };
+  render.scale = factor => buffer.setSize(Math.round(512*factor),Math.round(448*factor));
+  return render;
 }

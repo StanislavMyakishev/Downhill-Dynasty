@@ -1133,5 +1133,18 @@
       "core",
       "browser"
     ]
+  },
+  {
+    "id": "MP05",
+    "title": "Online motion and recovery",
+    "source": "L Multiplayer",
+    "owner": "public/motion.js",
+    "steps": "Replay 72 ordered streams, interrupt a rider, claim the seat and retry the old token.",
+    "expected": "Motion between updates, authoritative outcomes, original seat restored once.",
+    "command": "node tests/multiplayer/network.js",
+    "priority": "P0",
+    "checks": [
+      "core"
+    ]
   }
 ]

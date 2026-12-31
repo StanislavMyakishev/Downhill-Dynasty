@@ -4,7 +4,7 @@ A rider should keep control when someone leaves, see help arrive and recognize a
 
 ## M1 · A departure preserves the race
 
-**MP01–MP03.** The server owns the race. Before starting, the first connected player hosts and vacant places close up. Two to four people can start. During a race, a departure leaves the rider in the simulation with neutral input. Surviving players retain their indices and only the first connected player hosts. Empty rooms close. Reconnection and host migration between servers are outside this model.
+**MP01–MP03.** The server owns the race. Before starting, the first connected player hosts and vacant places close up. Two to four people can start. During a race, a departure leaves the rider in the simulation with neutral input. Surviving players retain their indices and only the first connected player hosts. Empty rooms close after the last reservation expires. Server restarts still end the session.
 
 A request to start from a guest or while another connected rider is still finishing cannot change the active controls. The server and HUD use one readiness decision. Require at least two connected players, each settled for more than two seconds. A departed rider still coasting cannot hold up the rematch. On a valid start, compact the roster and clear every stored input. The first active tick must remain neutral unless fresh controls arrive.
 
@@ -31,3 +31,11 @@ Run `npm run validate` for the short checks and [the candidate review](../valida
 ## M5.1 · Private admission and input ordering
 
 **MP01–04.** See [alpha operation and tests](../private-alpha.md). Hosted connections require the configured origin and protocol 51. A host credential creates a room. A random 128-bit invitation admits guests only to the lobby. The first occupied seat controls starting. A new generation on every start rejects late input. Sequenced controls are consumed in order, one mask per simulation tick, with a 32-entry limit. Blur clears the queue. An overloaded sender is disconnected rather than accumulating stale controls. The acknowledgement reports consumption, not the success of the requested action. A quick rescue press and release in one transport batch must consume exactly one bottle and emit one burst when eligible. Loopback-only legacy test clients retain the previous pedal queue.
+
+## M4 · Responsive online riding (MP05)
+
+A rider sees movement while waiting for confirmation. This local design keeps the M1 server authoritative. The browser replays up to 18 simulation steps on a copy and smooths nearby corrections. The 55–140 ms remote buffer absorbs jitter. On a gap over 250 ms, show the authoritative state. Only the server grants points, confirms contact and spends ammunition.
+
+During a running race an opted-in rider may reclaim their neutral slot for 15 seconds using a private single-use token. Keep the tab open. A rematch invalidates old reservations. Never record invitation URLs, seat tokens or host keys. Legacy clients retain the original behavior. A compact client receives periodic complete states and a fresh baseline after congestion. The ordinary rate is 20 updates per second.
+
+Run node tests/multiplayer/motion.js and node tests/multiplayer/network.js. Position encoding tolerance is 0.51 mm. Events and bottle counts must match. Reject active, reused and expired seats. Ordered arrival tests simulate retransmission delay. They cannot establish actual transport loss tolerance. Use F3 to inspect, F4 to switch quality, Shift+F3 to save up to 30 minutes of anonymous samples.

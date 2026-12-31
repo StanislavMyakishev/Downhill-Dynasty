@@ -1,6 +1,6 @@
 # Downhill Domination and Downhill Dynasty
 
-**Milestone 3 update.** Findings below preserve the original baseline. Use the [current economy rules](../principles/economy.md) and [coverage](coverage.md) for active expectations. IN05 now exercises two sprint inputs. TR01–03 and TR06 use linear repeats, separate pose and rotation factors and gated Signature. TR07 covers deferred settlement. CB05 and PK02 distinguish protected recovery from loss. PK01 ends with stamina. MP04 shares stock between assistance and attacks. The implementation brief (local evidence) maps E01–20 to the existing case families.
+**Milestone 3 update.** Findings below preserve the original baseline. Use the [current economy rules](../principles/economy.md) and [coverage](coverage.md) for active expectations. IN05 now exercises two sprint inputs. TR01–03 and TR06 use linear repeats, separate pose and rotation factors and gated Signature. TR07 covers deferred settlement. CB05 and PK02 distinguish protected recovery from loss. PK01 ends with stamina. MP04 shares stock between assistance and attacks. The [implementation brief](https://chatgpt.com/space/page_756006c84cb881919fcc58af4a5120b4) maps E01–20 to the existing case families.
 
 
 Start with [the coverage table](coverage.md). Each numbered record below states what to try and what the evidence can support. Directions and distances refer to Downhill Dynasty unless the text specifies the reference.
@@ -752,3 +752,7 @@ Check a countdown tap and release, successful actions, remapped keys, incoming d
 **Training and catalogue** · [Milestone 4](../principles/training.md)
 
 Practice all 12 moves, replay stored inputs, mistime release and disable meter assistance. A fresh attempt lands each target. Replay matches the final state exactly. Late release loses the chain and empty charge prevents Signature.
+
+### MP05
+
+[Responsive riding](../principles/multiplayer.md) is a local design. Verify movement before acknowledgement, matching server rewards and private seat recovery. The legacy build has neither a snapshot decoder nor a seat reservation.

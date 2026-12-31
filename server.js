@@ -1,3 +1,4 @@
+import { pack } from "./public/stream.js";
 import { gzipSync } from "node:zlib";
 import http from "node:http";
 import fs from "node:fs";
@@ -53,7 +54,7 @@ const server = http.createServer((req, res) => {
       ".json": "application/json",
       ".css": "text/css",
       ".mp3": "audio/mpeg",
-    }[path.extname(f)] || "application/octet-stream",
+    }[path.extname(f)] || "application/octet-stream"
   );
   fs.createReadStream(f).pipe(res);
 });
@@ -70,24 +71,48 @@ function canStart(r) {
   );
 }
 function send(r) {
-  const ready = canStart(r);
-  for (let [i, c] of r.clients.entries())
-    if (c?.readyState === 1 && c.bufferedAmount < 64000) {
-      const message = JSON.stringify({
-          id: r.id,
-          generation: r.generation,
-          ack: c.applied ?? 0,
-          i,
-          n: r.clients.filter(Boolean).length,
-          host: r.clients.findIndex(Boolean),
-          ready,
-          g: r.g,
-          mode: r.mode,
-          end: r.end,
-        });
-      c.send(c.gzip && r.g ? gzipSync(message, {level:1}) : message);
+  const ready = canStart(r),
+    host = r.clients.findIndex(Boolean),
+    n = r.clients.filter(Boolean).length;
+  const serial = (r.serial = (r.serial ?? 0) + 1);
+  let delta;
+  for (const [i, c] of r.clients.entries()) {
+    if (c?.readyState !== 1) continue;
+    if (c.bufferedAmount > 16000) {
+      c.refresh = true;
+      continue;
     }
+    if (c.bufferedAmount > 4000 && c.compact && serial % 2 && r.g && !ready) {
+      c.refresh = true;
+      continue;
+    }
+    const compact = c.compact && r.g;
+    const full = !compact || !r.base || c.refresh || serial % 40 === 0;
+    const packet = {
+      id: full ? r.id : undefined,
+      generation: r.generation,
+      ack: c.applied ?? 0,
+      i,
+      n,
+      host,
+      ready,
+      mode: r.mode,
+      end: r.end,
+      seat: full ? c.token : undefined,
+      serial,
+      hz: tickRate,
+    };
+    if (full) packet.g = r.g;
+    else packet.delta = delta ??= pack(r.g, r.base);
+    c.refresh = false;
+    const message = JSON.stringify(packet);
+    c.send(c.gzip && r.g ? gzipSync(message, { level: 1 }) : message);
+  }
+  if (r.g && r.clients.some((c) => c?.compact)) r.base = structuredClone(r.g);
 }
+let tickRate = 60,
+  ticks = 0,
+  measured = performance.now();
 const ws = new WebSocketServer({
   noServer: true,
   maxPayload: 512,
@@ -96,7 +121,7 @@ const ws = new WebSocketServer({
 server.on("upgrade", (req, socket, head) => {
   const expected = hosted ? origin : "http://" + req.headers.host;
   const local = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
-    req.socket.remoteAddress,
+    req.socket.remoteAddress
   );
   if (
     !healthy ||
@@ -156,8 +181,43 @@ ws.on("connection", (c) => {
     if (!r) {
       if ((hosted || m.protocol !== undefined) && m.protocol !== 51)
         return deny(4004, "Version mismatch. Reload the game.");
-      if (!only("join", "mode", "end", "protocol", "access", "gzip")) return reject();
+      if (
+        !only(
+          "join",
+          "mode",
+          "end",
+          "protocol",
+          "access",
+          "gzip",
+          "compact",
+          "resume"
+        )
+      )
+        return reject();
       c.gzip = m.gzip === true;
+      c.compact = m.compact === 1;
+      c.refresh = true;
+      if (c.compact) c.token = randomBytes(24).toString("hex");
+      if (m.resume !== undefined) {
+        const room = rooms.get(m.join);
+        const seat = room?.seats?.get(m.resume);
+        if (
+          !seat ||
+          !room.g ||
+          seat.until <= Date.now() ||
+          room.clients[seat.i]
+        )
+          return deny(4000, "Seat expired");
+        room.seats.delete(m.resume);
+        clearTimeout(timer);
+        r = room;
+        r.clients[seat.i] = c;
+        c.inputs = [];
+        c.pedals = [];
+        c.key = 0;
+        send(r);
+        return;
+      }
       if (
         m.join !== undefined &&
         !/^[a-f0-9]{32}$/.test(typeof m.join === "string" ? m.join : "")
@@ -210,8 +270,7 @@ ws.on("connection", (c) => {
         // WS preserves ordering but may deliver several edges between steps.
         // On blur neutralize immediately, including any queued actions.
         if (m.key & 131072) c.inputs.length = 0;
-        if (c.inputs.length >= 32)
-          return deny(4008, "Input backlog exceeded");
+        if (c.inputs.length >= 32) return deny(4008, "Input backlog exceeded");
         c.inputs.push({ key: m.key, seq: m.seq });
         return;
       }
@@ -230,6 +289,8 @@ ws.on("connection", (c) => {
         client.key = 0;
         client.pedals = [];
       }
+      r.seats = new Map();
+      r.base = null;
       r.generation++;
       r.g = race(r.mode, r.clients.length, r.end);
       send(r);
@@ -238,9 +299,20 @@ ws.on("connection", (c) => {
   c.on("error", () => {});
   c.on("close", () => {
     if (!r) return;
-    r.clients[r.clients.indexOf(c)] = null;
+    const index = r.clients.indexOf(c);
+    if (index < 0) return;
+    r.clients[index] = null;
+    if (r.g && c.token) {
+      const seats = r.seats;
+      seats.set(c.token, { i: index, until: Date.now() + 15000 });
+      setTimeout(() => {
+        seats.delete(c.token);
+        if (r.seats === seats && !seats.size && !r.clients.some(Boolean))
+          rooms.delete(r.id);
+      }, 15000).unref();
+    }
     if (!r.g) r.clients = r.clients.filter(Boolean);
-    if (!r.clients.some(Boolean)) rooms.delete(r.id);
+    if (!r.clients.some(Boolean) && !r.seats?.size) rooms.delete(r.id);
     else send(r);
   });
 });
@@ -252,6 +324,12 @@ setInterval(() => {
   while (last + 1000 / 60 <= now) {
     last += 1000 / 60;
     frame++;
+    ticks++;
+    if (now - measured >= 1000) {
+      tickRate = Math.round((ticks * 1000) / (now - measured));
+      ticks = 0;
+      measured = now;
+    }
     for (let r of rooms.values())
       if (r.g) {
         tick(
@@ -265,9 +343,12 @@ setInterval(() => {
               return edge.key;
             }
             return c.pedals.length ? (c.key & ~4) | c.pedals.shift() : c.key;
-          }),
+          })
         );
-        if (!(frame % 3)) send(r);
+        if (last + 1000 / 60 > now && frame - (r.sent ?? 0) >= 3) {
+          send(r);
+          r.sent = frame;
+        }
       }
   }
 }, 8);
@@ -278,5 +359,5 @@ server.listen(
   () => {
     if (process.env.DYNASTY_TEST_SERVER)
       process.send?.({ port: server.address().port });
-  },
+  }
 );

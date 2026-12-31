@@ -7,6 +7,7 @@ for (const relative of [
     "loaders/GLTFLoader.js",
     "loaders/KTX2Loader.js",
     "libs/meshopt_decoder.module.js",
+    "libs/fflate.module.js",
     "libs/basis",
     "libs/ktx-parse.module.js",
     "libs/zstddec.module.js",
