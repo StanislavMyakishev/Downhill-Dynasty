@@ -90,7 +90,12 @@ function send(r) {
 const ws = new WebSocketServer({
   noServer: true,
   maxPayload: 512,
-  perMessageDeflate: false,
+  perMessageDeflate: {
+    serverNoContextTakeover: true,
+    clientNoContextTakeover: true,
+    threshold: 1024,
+    zlibDeflateOptions: { level: 1 },
+  },
 });
 server.on("upgrade", (req, socket, head) => {
   const expected = hosted ? origin : "http://" + req.headers.host;

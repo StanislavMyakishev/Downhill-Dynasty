@@ -61,6 +61,8 @@ function say(k) {
   lastSay = g.t;
   playLine(k);
 }
+import { motion } from "./motion.js";
+let presentation = motion();
 let previousSnapshot,
   receivedAt = 0;
 function visualState() {
@@ -105,6 +107,8 @@ function visualState() {
 }
 function begin(state) {
   previousSnapshot = null;
+  presentation = motion();
+  receivedAt = performance.now();
   g = state;
   acc = 0;
   keyboardInput.clear();
@@ -144,6 +148,7 @@ setInterval(() => {
     socket.close(4006, "Connection lost. Create a new room.");
 }, 500);
 function roomSend(action) {
+  if (action.seq && socket?.readyState === 1) presentation.input(action.seq, action.key, performance.now());
   if (socket?.readyState === 1)
     socket.send(JSON.stringify({ ...action, generation }));
 }
@@ -172,6 +177,7 @@ function connect(mode, join, access) {
     let m = JSON.parse(e.data);
     if (m.denied) return disconnect({ code: m.denied, reason: m.reason });
     lastUpdate = performance.now();
+    presentation.ack(m.ack);
     generation = m.generation;
     id = m.i;
     host = id === m.host;
@@ -705,7 +711,7 @@ function loop(t) {
     if (line) playLine(line);
   }
   engine(g.riders[id]);
-  draw(visualState(), id, false);
+  draw(socket ? presentation.frame(visualState(), id, receivedAt, performance.now()) : g, id, false);
   hud();
   requestAnimationFrame(loop);
 }
