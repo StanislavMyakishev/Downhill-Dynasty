@@ -18,10 +18,10 @@ export function training(input, begin, clear) {
       chord(input, n) + "　 /　" + base[n] + " base pts";
     $("moveHint").textContent =
       n === 8
-        ? "Fill the meter first. Release before landing."
+        ? "Full meter required. Hold 0.1 s, then release."
         : rotate
           ? "Start early. Finish a full turn before landing."
-          : "Hold the pose in the air. Let go before landing.";
+          : "Hold for 0.1 s. Release before landing.";
     $("launch").textContent = "PRACTICE　 /　" + titles[n];
     preview.setAttribute("aria-label", titles[n] + " demonstration");
     preview.style.backgroundImage = 'url("./tricks/' + n + '.jpg")';

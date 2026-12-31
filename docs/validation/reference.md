@@ -240,6 +240,8 @@ Sample side, kick and crash at matched times with 20, 30, 60, 120 Hz and irregul
 
 ### TR01
 
+**Current scoring rule.** See [S2](../principles/economy.md). At 60 Hz, cycle 4/5/6 for 48 ticks, then release. One-tick switches previously paid 128,184. Holds shorter than six ticks now pay zero. Repeating six-tick holds pays 1,900 once on landing. A clean four-pose series of 12 ticks each still pays 2,185. The historical comparison below predates this local change.
+
 **Current animation checks for TR01, TR02 and TR06.** Follow [R4](../principles/physics.md#r4--trick-motion-follows-input-smoothly) for the skeleton measurements and rotation checks. The references and original findings below describe the input and scoring comparison. The new transition timing is local.
 
 **Pose entry and repeats · Passed**  

@@ -224,6 +224,7 @@ export function race(mode = "solo", humans = 1, end = 750) {
       lost: 0,
       downgrade: 0,
       held: 0,
+      creditedHold: false,
       repeats: Array(12).fill(0) as number[],
       trick: 0,
       air: 0,
@@ -261,6 +262,7 @@ function clearChain(r: Rider) {
     r.turn =
     r.trick =
       0;
+  r.creditedHold = false;
   r.attempts.fill(0);
   r.combo = "";
 }
@@ -926,17 +928,22 @@ export function tick(g: Game, keys: number[], dt = 1 / 60) {
       if (pose === 8 && r.pose !== 8 && !signatureReady(r)) pose = 0;
       if (pose !== r.pose) {
         r.held = 0;
+        r.creditedHold = false;
         r.pose = pose;
       }
       if (pose) {
-        if (!r.held)
+        // Begin the animation immediately. Score only the first sustained
+        // execution of each pose in this flight, including Signature.
+        r.held += dt;
+        if (r.held >= 0.1 - 1e-9 && !r.attempts[pose]) {
+          r.creditedHold = true;
           earn(
             poses[pose],
             pose,
             [0, 100, 250, 300, 200, 350, 400, 450, 1000][pose]
           );
-        r.held += dt;
-        if (r.held > 0.15) r.pending += 2;
+        }
+        if (r.creditedHold && r.held > 0.15 + 1e-9) r.pending += 2;
       }
       if (press & 64 && !r.trick) {
         // Explicit PC rotations are independent of steering and pitch.

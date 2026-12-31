@@ -26,10 +26,12 @@ r.h = 1;
 r.vy = 2;
 assert.match(lesson(g, 0), /Hold X/);
 r.pose = 1;
+r.creditedHold = true;
 r.vy = -2;
 assert.match(lesson(g, 0), /Release/);
 r.pose = 0;
 r.h = 0;
+r.creditedHold = false;
 r.bank = 123;
 r.s = 60;
 r.sprint = false;
@@ -42,8 +44,10 @@ r.h = 2;
 r.vy = 2;
 assert.match(lesson(g, 0), /Signature/);
 r.pose = 8;
+r.creditedHold = true;
 lesson(g, 0);
 r.pose = 0;
+r.creditedHold = false;
 assert.equal(lesson(g, 0), "");
 r.h = 0;
 r.crash = 1;
@@ -89,3 +93,10 @@ for (const [target, key, expected] of [
 console.log(
   "Tutorial contexts and all twelve training landings, replays and failure cases passed",
 );
+
+for (const frames of [1,5,6]) {
+  const run = attempt(1, true);
+  for (let i=0; i<180 && !run.result; i++) run.step(i>=54 && i<54+frames ? 2048 : 0);
+  assert.equal(!!run.matched, frames===6);
+  assert.equal(run.r.bank, frames===6 ? 100 : 0);
+}

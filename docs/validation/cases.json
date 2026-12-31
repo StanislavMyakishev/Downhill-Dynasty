@@ -361,8 +361,8 @@
     "title": "Pose entry and repeats",
     "source": "M Tricks",
     "owner": "sim.ts",
-    "steps": "At 5 m airborne with upward speed 5, tap each available pose three times with neutral gaps. Release and land. Measure nine joints over all 72 directed transitions including neutral. Check both knees and ankles between riding, One Legger and Cliff Hanger at 16 crank positions.",
-    "expected": "Ordinary repeat bases fall by a quarter of the original value to a 25% floor. Bank once after multipliers.",
+    "steps": "At 5 m airborne with upward speed 5, repeat each pose three times. Cycle poses 4–6 at 1–8 and 16 steps per entry. Check practice at 1, 5 and 6 steps. Measure nine joints over all 72 directed transitions including neutral. Check both knees and ankles between riding, One Legger and Cliff Hanger at 16 crank positions.",
+    "expected": "Six continuous steps qualify one entry per pose per flight. Faster switches award nothing. Ordinary repeats across landed jumps fall by 25% to a 25% floor. Bank once after multipliers.",
     "command": "npm run validate",
     "priority": "P1",
     "checks": [

@@ -95,15 +95,18 @@ export function economy() {
   for (const signatureEnabled of [true, false])
     for (const trickCharge of [0, 1499, 1500, 1501]) {
       const { r, step } = ride({ h: 5, signatureEnabled, trickCharge });
-      step(sig, 2);
+      step(sig, 5);
+      assert.equal(r.pending, 0);
+      step(sig);
       const ok = signatureEnabled && trickCharge >= 1500;
       assert.equal(r.pose, ok ? 8 : 0, "locked signature");
       assert.equal(r.pending, ok ? 1000 : 0);
       assert.equal(r.attempts[8], Number(ok));
       if (ok) {
         step();
-        step(sig);
-        assert.equal(r.pending, 2000);
+        step(sig, 12);
+        assert.equal(r.pending, 1000);
+        assert.equal(r.posesDone, 1);
       }
     }
   const depleted = ride({ stamina: 0 });
@@ -126,8 +129,8 @@ export function economy() {
   edge.step();
   assert(!signatureReady(edge.r));
   const ready = ride({ h: 1, trickCharge: 1500 });
-  ready.step(sig);
-  ready.step(0, 40);
+  ready.step(sig, 6);
+  ready.step(0, 35); // Same 41-step charge observation as the original test.
   assert.equal(ready.r.score, 1000, "single payment");
   assert.equal(ready.r.trickCharge, 1800, "charge cap");
   assert.equal(ready.r.tier, 4);
@@ -150,9 +153,9 @@ export function economy() {
     }
   const repeat = ride();
   for (const base of [100, 75, 50, 25, 25]) {
-    Object.assign(repeat.r, { h: 0.15, vy: -4 });
-    repeat.step(2048);
-    repeat.step(0, 6);
+    Object.assign(repeat.r, { s: 110, v: 0, h: 0.7, vy: -4 });
+    repeat.step(2048, 6);
+    repeat.step(0, 18);
     assert.equal(repeat.r.bank, base);
   }
   for (const tier of [1, 2, 3, 4, 5])
@@ -176,7 +179,7 @@ export function economy() {
         1,
       );
       Object.assign(r, { h: 1 });
-      step(2048);
+      step(2048, 6);
       assert.equal(r.pending, 100);
     }
   for (const [s, x, k, event] of [

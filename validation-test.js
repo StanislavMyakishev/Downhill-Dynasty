@@ -29,14 +29,30 @@ for(let pose=1;pose<=8;pose++){
   const key=(2048<<((pose-1)%4))|(pose>4?32768:0);
   const base=[0,100,250,300,200,350,400,450,1000][pose];
   for(let i=0;i<3;i++){
-    const start=r.pending;
-    tick(g,[key]);assert.equal(r.pose,pose);
-    assert.equal(r.pending-start,Math.round(base*(pose===8?1:1-i/4)));
+    for(let n=1;n<=12;n++){
+      tick(g,[key]);
+      assert.equal(r.pose,pose);
+      const points=n<6?0:base+2*Math.max(0,n-9);
+      assert.equal(r.pending,i?base+6:points);
+    }
     tick(g,[0]);
   }
-  const bank=r.pending;
+  assert.equal(r.posesDone,1);
+  assert.equal(r.attempts[pose],1);
   for(let n=0;n<150 && r.h;n++) tick(g,[0]);
-  assert.equal(r.score,bank*2);assert.equal(r.pending,0);
+  assert.equal(r.score,base+6);assert.equal(r.pending,0);
+}
+// Reproduce cycling poses 4/5/6 for 0.8 seconds. Even qualified repeats
+// must not generate a second bonus, multiplier or chain event.
+for(const span of [1,2,3,4,5,6,8,16]){
+  const [g,r]=setup({h:5,vy:5,v:20});
+  for(let n=0;n<48;n++)tick(g,[[16384,34816,36864][Math.floor(n/span)%3]]);
+  assert.equal(r.posesDone,span<6?0:3);
+  assert.equal(g.events.filter(e=>e[2]==="chain").length,span<6?0:2);
+  for(let n=0;n<150 && r.h;n++)tick(g,[0]);
+  assert.equal(r.bank,span<6?0:span===16?1984:1900);
+  assert.equal(r.score,r.bank);
+  if(span<6)assert(!r.trickCharge && !r.combatPoints && r.tier===1);
 }
 console.log("Controls, poses, repetition and banking passed");
 for(let i=0;i<5;i++){

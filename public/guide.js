@@ -80,7 +80,7 @@ export function setupGuide(input) {
             : "") +
           "Arrow keys also steer, pedal and brake."
         : air
-          ? "Hold a pose in the air. Release before landing. Hold " +
+          ? "Hold each pose for 0.1 s. Each scores once per jump. Release before landing. Hold " +
             key("advanced") +
             (modern ? " (or left Ctrl)" : "") +
             " for advanced tricks. Signature needs a full meter. " +

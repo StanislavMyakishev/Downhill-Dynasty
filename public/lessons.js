@@ -41,8 +41,8 @@ export function coach(input) {
     if (r.charge > 0.05) charging = true;
     if (!previousAir && air && !(k & 16) && charging) learned.add("jump");
     if (!r.charge) charging = false;
-    if (r.pose === 1) learned.add("pose");
-    if (r.pose === 8) learned.add("signature");
+    if (r.creditedHold && r.pose === 1) learned.add("pose");
+    if (r.creditedHold && r.pose === 8) learned.add("signature");
     if (r.arm > 0) learned.add("hit");
     if (previousAir && !air && r.bank > 0 && !r.crash) learned.add("land");
     if (previousCrash && !r.crash && !learned.has("recovery")) {
@@ -139,7 +139,7 @@ export function attempt(target, full, recording = null) {
       airborne = true;
       if (
         target <= 8
-          ? r.pose === target
+          ? r.creditedHold && r.pose === target
           : r.trick && r.turn === [1, -1, -2, 2][target - 9]
       )
         matched = true;
@@ -160,7 +160,7 @@ export function attempt(target, full, recording = null) {
           ? "Signature needs a full meter"
           : r.bank
             ? "Other trick · +" + r.bank + " pts"
-            : "No trick · press the keys in the air";
+            : "No trick · hold a pose for 0.1 s in the air";
     }
   }
   return {

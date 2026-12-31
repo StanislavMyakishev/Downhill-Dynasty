@@ -1,6 +1,6 @@
 # Remaining decisions and checks
 
-Run `2026-12-31T11-07-33.737Z` · release review complete · build `d2fe6b6d69e3`
+Run `2026-12-31T12-37-32.808Z` · release review complete · build `6082599de32b`
 
 P1 affects control, score or race outcomes. P2 covers presentation and broader scope. New features require a design decision.
 

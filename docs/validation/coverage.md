@@ -1,6 +1,6 @@
 # Coverage by subsystem
 
-Run `2026-12-31T11-07-33.737Z` · release review complete · build `d2fe6b6d69e3`
+Run `2026-12-31T12-37-32.808Z` · release review complete · build `6082599de32b`
 
 A suite pass applies only to the automated portion of a case. Manual work and missing features remain separate. See [principles](../principles/gameplay.md) for what each check establishes.
 

@@ -672,6 +672,8 @@ function hud() {
         : r.wing
         ? "滑翔  /  GLIDE"
         : notices[recent?.[2]] || "";
+    if (r.pose && !r.creditedHold)
+      label(r.attempts[r.pose] ? "REPEAT · TRY A NEW POSE" : "HOLD…", 300, 103, 12, "#ffe249");
     if (r.pending)
       label(r.combo.slice(-42) + "  +" + r.pending, 300, 80, 13, "#ffe249");
     if (text) label(text, 300, 46, 18, shot ? "#ffdb5b" : "#c3d3f0");
