@@ -25,7 +25,11 @@ await serve(async (url) => {
     await once(c, "open");
     c.on("message", (raw) => (c.state = JSON.parse(raw)));
     send(c, { protocol: 51, ...m });
-    if (code) assert.equal((await once(c, "close"))[0], code);
+    if (code) {
+      await once(c, "message");
+      assert.equal(c.state.denied, code);
+      assert.equal((await once(c, "close"))[0], code);
+    }
     else await once(c, "message");
     return c;
   };

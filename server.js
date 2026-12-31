@@ -124,7 +124,13 @@ setInterval(() => {
 ws.on("connection", (c) => {
   c.alive = true;
   c.on("pong", () => (c.alive = true));
-  const timer = setTimeout(() => c.close(4001, "Join timed out"), 10000);
+  // Report denials as data even if an intermediary loses the close frame.
+  function deny(code, reason) {
+    if (c.readyState !== 1) return;
+    c.send(JSON.stringify({ denied: code, reason }));
+    c.close(code, reason);
+  }
+  const timer = setTimeout(() => deny(4001, "Join timed out"), 10000);
   c.on("close", () => clearTimeout(timer));
   let credits = 160,
     lastMessage = performance.now();
@@ -135,7 +141,7 @@ ws.on("connection", (c) => {
     const now = performance.now();
     credits = Math.min(160, credits + (now - lastMessage) * 0.12) - 1;
     lastMessage = now;
-    if (credits < 0) return c.close(4008, "Input rate exceeded");
+    if (credits < 0) return deny(4008, "Input rate exceeded");
     const reject = () => c.close(4001, "Invalid room message");
     let m;
     try {
@@ -148,7 +154,7 @@ ws.on("connection", (c) => {
     const only = (...fields) => Object.keys(m).every((k) => fields.includes(k));
     if (!r) {
       if ((hosted || m.protocol !== undefined) && m.protocol !== 51)
-        return c.close(4004, "Version mismatch. Reload the game.");
+        return deny(4004, "Version mismatch. Reload the game.");
       if (!only("join", "mode", "end", "protocol", "access")) return reject();
       if (
         m.join !== undefined &&
@@ -163,9 +169,9 @@ ws.on("connection", (c) => {
         )
           return reject();
         if (hosted && m.access !== secret)
-          return c.close(4003, "Private alpha host key required");
+          return deny(4003, "Private alpha host key required");
         if (rooms.size >= capacity)
-          return c.close(4005, "Alpha full. Try again later.");
+          return deny(4005, "Alpha full. Try again later.");
         rooms.set(id, {
           id,
           clients: [],
@@ -178,7 +184,7 @@ ws.on("connection", (c) => {
       clearTimeout(timer);
       let a = rooms.get(id);
       if (!a || Date.now() >= a.expires || a.g || a.clients.length >= 4)
-        return c.close(4000, "Room full, missing or racing");
+        return deny(4000, "Room full, missing or racing");
       r = a;
       r.clients.push(c);
       send(r);
@@ -203,7 +209,7 @@ ws.on("connection", (c) => {
         // On blur neutralize immediately, including any queued actions.
         if (m.key & 131072) c.inputs.length = 0;
         if (c.inputs.length >= 32)
-          return c.close(4008, "Input backlog exceeded");
+          return deny(4008, "Input backlog exceeded");
         c.inputs.push({ key: m.key, seq: m.seq });
         return;
       }

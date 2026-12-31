@@ -154,6 +154,8 @@ function connect(mode, join, access) {
   socket = new WebSocket(
     (location.protocol === "https:" ? "wss://" : "ws://") + location.host,
   );
+  const client = socket;
+  const timeout = setTimeout(() => disconnect({ reason: "Connection timed out. Try again." }), 15000);
   socket.onopen = () =>
     socket.send(
       JSON.stringify({
@@ -165,7 +167,9 @@ function connect(mode, join, access) {
       }),
     );
   socket.onmessage = (e) => {
+    clearTimeout(timeout);
     let m = JSON.parse(e.data);
+    if (m.denied) return disconnect({ code: m.denied, reason: m.reason });
     lastUpdate = performance.now();
     generation = m.generation;
     id = m.i;
@@ -194,7 +198,12 @@ function connect(mode, join, access) {
       " M · Invite expires in 10 min · No reconnect " +
       (!host ? " • WAITING FOR HOST" : "");
   };
-  socket.onclose = (e) => {
+  socket.onclose = disconnect;
+  function disconnect(e) {
+    clearTimeout(timeout);
+    if (socket !== client) return;
+    client.onopen = client.onmessage = client.onclose = null;
+    client.close();
     msg.innerText = e.reason || "Disconnected";
     stopVoice();
     engine({ finish: true });
@@ -218,7 +227,7 @@ function connect(mode, join, access) {
       };
       dialog.showModal();
     }
-  };
+  }
 }
 $("start").onclick = () => roomSend({ start: true });
 $("copy").onclick = () => {
