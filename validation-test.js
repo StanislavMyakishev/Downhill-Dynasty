@@ -1,3 +1,4 @@
+import "./tests/course.js";
 import assert from "node:assert/strict";
 import {race,tick,split,deck} from "./public/sim.js";
 import {instruments} from "./public/instruments.js";

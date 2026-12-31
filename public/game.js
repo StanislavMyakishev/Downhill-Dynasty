@@ -8,11 +8,14 @@ import { keyboard } from "./keyboard.js";
 import { setupGuide } from "./guide.js";
 import { instruments } from "./instruments.js";
 import { draw } from "./view.js";
-import { tick, race, sectors } from "./sim.js";
+import { tick, race, sectors, summit } from "./sim.js";
 const $ = (n) => document.getElementById(n),
   menu = $("menu"),
   msg = $("msg"),
   ctx = $("hud").getContext("2d");
+
+for (const { label, end } of summit.events)
+  $("course").add(new Option(label, String(end)));
 
 let g = race(),
   id = 0,
@@ -99,10 +102,17 @@ function visualState() {
         return r;
       return {
         ...r,
+        crash: old.crash + (r.crash - old.crash) * u,
         wreck: r.wreck.map((part, j) => {
           const copy = { ...part };
           for (const k of ["s", "x", "y", "angle", "settledTilt"])
             copy[k] = old.wreck[j][k] * (1 - u) + part[k] * u;
+          // Do not feed the limb solver future pelvis samples.
+          if (part.path) {
+            const start = old.wreck[j].path?.at(-1)?.[0] ?? 0;
+            const end = part.path.at(-1)?.[0] ?? start;
+            copy.path = part.path.filter(([n]) => n <= start + (end - start) * u + 1e-6);
+          }
           return copy;
         }),
       };

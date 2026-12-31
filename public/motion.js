@@ -101,7 +101,9 @@ export function motion() {
         }
         const p = local.riders[id],
           old = last?.[id];
-        if (p.crash || p.finish || self.stagger) return r;
+        // A speculative impact is not an authoritative fall. Ease back to
+        // the confirmed approach instead of switching the camera instantly.
+        const source = p.crash || p.finish || self.stagger ? self : p;
         const out = { ...r };
         for (const k of [
           "s",
@@ -120,15 +122,20 @@ export function motion() {
           "turn",
           "air",
         ])
-          out[k] = p[k];
+          out[k] = source[k];
         if (old && !old.crash && dt > 0) {
           const forward = old.s + old.v * dt,
             side = old.x + old.dx * dt;
-          stats.error = Math.hypot(forward - p.s, side - p.x);
-          if (stats.error < 1) {
-            const mix = 1 - Math.exp(-(stats.error > 0.3 ? 44 : 26) * dt);
-            out.s = forward + (p.s - forward) * mix;
-            out.x = side + (p.x - side) * mix;
+          stats.error = Math.hypot(forward - source.s, side - source.x);
+          if (stats.error < 10) {
+            const mix = 1 - Math.exp(-32 * dt);
+            out.s = Math.max(old.s, forward + (source.s - forward) * mix);
+            // Bound correction separately from physical steering. Forward
+            // packet jitter must never amplify side-to-side movement.
+            const response = 1 - Math.exp(-37 * dt);
+            out.dx = old.dx + clamp((source.dx - old.dx) * response, -125 * dt, 125 * dt);
+            const travel = old.x + out.dx * dt;
+            out.x = travel + clamp((source.x - travel) * mix, -6 * dt, 6 * dt);
           }
         }
         const edge = trackLimit(out.s);

@@ -5,12 +5,12 @@
   "main": "index.js",
   "scripts": {
     "validate": "node tests/validate.js",
-    "test": "node tests/multiplayer/motion.js && node tests/multiplayer/corrections.js && node tests/multiplayer/network.js && node tests/multiplayer/alpha.js && node tests/airframe.js && node input-test.js && node tests/training.js && node validation-test.js && node physics-test.js && node checkpoint-test.js && node regression.js && node test.js",
+    "test": "node tests/multiplayer/wiggle.js && node tests/multiplayer/motion.js && node tests/multiplayer/corrections.js && node tests/multiplayer/network.js && node tests/multiplayer/alpha.js && node tests/airframe.js && node input-test.js && node tests/training.js && node validation-test.js && node physics-test.js && node checkpoint-test.js && node regression.js && node test.js",
     "build": "tsc sim.ts --target es2022 --module es2022 --outDir public && node prepare.js",
     "start": "node server.js",
     "regression": "node regression.js",
     "test:audio": "node commentary-test.js && node audio-test.js",
-    "test:repairs": "node runtime-test.js && TEST_ONLY=1 node repair-review.js"
+    "test:repairs": "node tests/multiplayer/fall-view.js && node runtime-test.js && TEST_ONLY=1 node repair-review.js"
   },
   "keywords": [],
   "author": "",

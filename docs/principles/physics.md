@@ -38,10 +38,25 @@ Measure hip, knee and ankle coordinates relative to the leaning bike. Across 16 
 
 ### Remaining tricks
 
-**TR01–02.** Review the studio comparisons (local evidence) alongside the release camera. For each of 72 directed pose changes, check separation of knee centres above 11 cm on every step. Double Can Can intentionally moves both feet to the same side. Check the higher foot leads the sweep and the ankles finish at least 20 cm apart vertically. Bar Hop lifts the hips and turns both toes up above the grips. Superman and Signature extend the shoes down past the ankles. Signature keeps the right hand on the bar. No Hander releases both hands and raises the torso. Tabletop rolls about a point 84 cm above the wheel contact patch. Test its pivot separately from the rider's steering lean.
+**TR01–02.** Review [the studio comparisons](../../../Review/validation/trick-audit/all.mp4) alongside the release camera. For each of 72 directed pose changes, check separation of knee centres above 11 cm on every step. Double Can Can intentionally moves both feet to the same side. Check the higher foot leads the sweep and the ankles finish at least 20 cm apart vertically. Bar Hop lifts the hips and turns both toes up above the grips. Superman and Signature extend the shoes down past the ankles. Signature keeps the right hand on the bar. No Hander releases both hands and raises the torso. Tabletop rolls about a point 84 cm above the wheel contact patch. Test its pivot separately from the rider's steering lean.
 
 Viewed from the side, the front wheel must drop first in Front Flip and rise first in Backflip. The timer counts down, so rotation about X uses the opposite sign from the remaining fraction. Verify both 360 directions independently. These are local presentation decisions. Fixed-angle previews isolate the rider and use the pose blend in both directions. They do not replace release footage or check every mesh for contact.
 
 ## Reversible flight assembly
 
 **RD06.** The 2400 m course uses the same rider, frame and wheels through flight. From 2120 to 2152 m the hubs spread and pivot into the ducts, the rider folds into the cockpit and the canopy closes last. Reverse the sequence from 2278 to 2310 m. Drive the pose from course distance so a late snapshot needs no previous animation state. Check both directions from the chase camera and inspect saddle clearance at rest, while pedaling, charging and landing. These are local presentation rules.
+
+## R4 · One Summit profile for both events
+
+RD03 and release gate C01. The rider picks the short or full descent and sees
+the same terrain up to the short line. The M6 roadmap defines O01 as one
+course with two events. The local Summit definition in sim.ts owns the fork,
+platforms, sectors and timing lines. Preserve numeric end values at the room
+boundary for existing clients. Omission selects 750 m. Reject unsupported
+values including numeric strings. The full event ends at 2400 m.
+
+Run node tests/course.js. Both branch centers must be finite every 0.125 m,
+with zero displacement at 475 and 655 m and 10 m at 565 m. A collapsed
+fork, duplicate timing line, finish before merge or invalid platform must fail.
+All ten riders must finish at the selected line within 12000 steps with
+continuous pedaling. This deterministic fixture does not establish C03 seed coverage.

@@ -154,8 +154,8 @@
     "title": "Trail boundaries",
     "source": "M Technical Downhill",
     "owner": "sim.ts",
-    "steps": "Run the long descent coasting, pedaling, holding either steering direction and correcting toward center.",
-    "expected": "Stay inside the trail bounds and complete the course. Inspect each unexpected fall.",
+    "steps": "Run the long descent coasting, pedaling, holding either steering direction and correcting toward center. Run tests/course.js for O01 selection, fork boundaries, malformed profiles and ten-rider finishes.",
+    "expected": "Both events share finite terrain. All ten riders reach their selected line within 12000 steps in the pedal fixture. Stay inside the trail bounds and complete the course. Inspect each unexpected fall.",
     "command": "node regression.js",
     "priority": "P2",
     "checks": [
@@ -1139,9 +1139,9 @@
     "title": "Online motion and recovery",
     "source": "L Multiplayer",
     "owner": "public/motion.js",
-    "steps": "Replay 72 ordered streams, interrupt a rider, claim the seat and retry the old token.",
-    "expected": "Motion between updates, authoritative outcomes, original seat restored once.",
-    "command": "node tests/multiplayer/network.js",
+    "steps": "Replay a two-rider slalom at 60 and 120 Hz, wall falls from three angles for both slots, 72 ordered streams, interrupt a rider, claim the seat and retry the old token.",
+    "expected": "No backward travel during slalom, displayed steering acceleration at most 125 m/s², no sustained side inversion, reversed knees or crossed feet and ankle travel under 13 cm per fall frame at 60 Hz. Preserve authoritative outcomes and seat recovery.",
+    "command": "node tests/multiplayer/wiggle.js && node tests/multiplayer/fall-view.js && node tests/multiplayer/network.js",
     "priority": "P0",
     "checks": [
       "core"

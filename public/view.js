@@ -21,7 +21,7 @@ import {
   palms,
   lavaEdge,
   deck,
-  platforms,
+  summit, shortEvent, fullEvent, platforms,
   wheelGrade,
   kickPose,
   slope,
@@ -599,7 +599,7 @@ for (const [a, b, w, h] of platforms) {
   }
 }
 for (let s of ramps) {
-  if (s < 750) continue;
+  if (s < shortEvent.end) continue;
   let mat = new T.MeshBasicMaterial({
     map: texture(true),
     color: 0xa98663,
@@ -617,7 +617,7 @@ for (let s of ramps) {
     mat
   );
 }
-for (const end of [750, 2400]) {
+for (const { end } of summit.events) {
   let frame = new T.Group();
   scene.add(frame);
   frame.position.copy(place(end, 0));
@@ -669,7 +669,7 @@ sea.rotation.x = -Math.PI / 2;
 // Keep the full descending rollout above water during the finish orbit.
 sea.position.copy(place(2470, 0, -1.65));
 const drops = [];
-for (let s = 60; s < 2400; s += 90) {
+for (let s = 60; s < fullEvent.end; s += 90) {
   let o = mesh(
     new T.OctahedronGeometry(0.52),
     new T.MeshLambertMaterial({ color: 0x1024da, emissive: 0x010459 })
@@ -915,7 +915,7 @@ export function draw(g, id, menu) {
     }
   }
   sea.visible = d > 2060;
-  scene.getObjectByName("goal750").visible = g.end === 750;
+  scene.getObjectByName("goal" + shortEvent.end).visible = g.end === shortEvent.end;
   const shots = g.shots || [];
   bottles.forEach((b, j) => {
     const shot = shots[j];
@@ -995,6 +995,10 @@ export function draw(g, id, menu) {
           angle * (part.yawAxis ?? 0),
           angle * roll
         );
+        // A side swipe rolls the rider onto the shoulder. The bike can
+        // continue spinning independently while the body slides downhill.
+        if (part === person && part.kind === "side")
+          settled = Math.max(settled, T.MathUtils.smoothstep(Math.abs(angle), 1, 2.2));
         if (settled) {
           const side = Math.sign(roll || part.yawAxis || 1);
           const rest = new T.Quaternion().setFromEuler(
@@ -1098,6 +1102,9 @@ export function draw(g, id, menu) {
         }
         return q.p;
       }
+      const legSide = upper =>
+        upper === bone("thigh_L") ? 1 : upper === bone("thigh_R") ? -1 : 0;
+      const restingLeg = side => V(side * 0.09, -0.75, -0.12);
       for (const [frame, d, x, y, angle, settled] of person.path || []) {
         if (frame <= rig.frame) continue;
         rig.frame = frame;
@@ -1105,7 +1112,22 @@ export function draw(g, id, menu) {
         tumble(pivot, person, angle, settled);
         for (const [upper, lower, tip] of limbs) {
           const elbow = integrate(lower, upper.getWorldPosition(V()));
-          integrate(tip, elbow);
+          const ankle = integrate(tip, elbow);
+          const side = legSide(upper);
+          if (!side) continue;
+          // Advance once per recorded physics tick, including missed frames.
+          const local = ankle.clone().sub(upper.getWorldPosition(V()))
+            .applyQuaternion(pivot.getWorldQuaternion(new T.Quaternion()).invert());
+          const desired = V(
+            side * clamp(side * local.x, 0.035, 0.23),
+            clamp(local.y, -0.91, -0.48),
+            clamp(local.z, -0.49, 0.32)
+          );
+          const foot = rig.points.get(tip);
+          const length = rig.points.get(lower).length + foot.length;
+          desired.clampLength(0.52, length * 0.95);
+          foot.offset ??= restingLeg(side);
+          foot.offset.lerp(desired, 1 - Math.exp(-12 / 60));
         }
         if (head) integrate(head, neck.getWorldPosition(V()));
       }
@@ -1114,8 +1136,18 @@ export function draw(g, id, menu) {
       for (const [upper, lower, tip] of limbs) {
         const elbow = rig.points.get(lower),
           hand = rig.points.get(tip);
-        if (!elbow || !hand) continue;
+        const side = legSide(upper);
         const origin = upper.getWorldPosition(V());
+        if (side) {
+          // The knee hinge follows the pelvis throughout the tumble.
+          const q = pivot.getWorldQuaternion(new T.Quaternion());
+          const target = (hand?.offset ?? restingLeg(side)).clone()
+            .applyQuaternion(q).add(origin);
+          const pole = V(side * 0.12, 0, 1).applyQuaternion(q).add(origin);
+          solve(upper, lower, tip, target, pole);
+          continue;
+        }
+        if (!elbow || !hand) continue;
         const length = elbow.length + hand.length;
         const target = hand.p
           .clone()

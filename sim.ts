@@ -1,4 +1,4 @@
-export const sectors = [
+const summitSectors = [
   "SUMMIT",
   "OBSERVATORY",
   "CLIFFSIDE",
@@ -8,10 +8,10 @@ export const sectors = [
 ];
 export const clamp = (n: number, a: number, b: number) =>
   Math.max(a, Math.min(b, n));
-export const curve = (s: number) =>
+const summitCurve = (s: number) =>
   12 * Math.sin(s / 41) - 9 * Math.sin(s / 26) + 4 * Math.sin(s / 15);
 // Shared profile used by tires, camera and the ground mesh.
-export const slope = (s: number) => {
+const summitSlope = (s: number) => {
   // Level the beach beyond the timing line. Leave approach grades untouched.
   if (s > 2402) s = 2402 + 5 * (1 - Math.exp(-(s - 2402) / 5));
   const drop = (start: number, length: number) =>
@@ -33,19 +33,40 @@ export const slope = (s: number) => {
     5 * drop(2356, 44)
   );
 };
-export const trackLimit = (s: number) => split(s) + 6.25;
+// A course owns terrain. Events select timing lines on that terrain.
+export const summit = {
+  id: "O01",
+  sectors: summitSectors,
+  sectorLength: 400,
+  halfWidth: 6.25,
+  curve: summitCurve,
+  slope: summitSlope,
+  fork: { start: 475, end: 655, offset: 10 },
+  platforms: [
+    [438, 498, 8, 6],
+    [518, 548, 4, 3],
+    [564, 592, 5, 2.4],
+  ],
+  events: [
+    { id: "summit-short", end: 750, label: "SUMMIT　 /　 750 M" },
+    { id: "summit-full", end: 2400, label: "FULL DESCENT　 /　 2.4 KM" },
+  ],
+};
+export const [shortEvent, fullEvent] = summit.events;
+export function summitEvent(end = shortEvent.end) {
+  return summit.events.find(event => event.end === end);
+}
+export const { sectors, curve, slope, platforms } = summit;
+const { start, end: merge, offset } = summit.fork;
+export const split = (s: number) =>
+  s > start && s < merge
+    ? offset * Math.sin((Math.PI * (s - start)) / (merge - start)) ** 2 : 0;
+export const trackLimit = (s: number) => split(s) + summit.halfWidth;
+export const grade = (s: number) => (slope(s + 0.65) - slope(s - 0.65)) / 1.3;
 export function elapsed(g: { t: number }, r: { finish: number }) {
   return r.finish || Math.max(0, g.t);
 }
 
-export const split = (s: number) =>
-  s > 475 && s < 655 ? 10 * Math.sin((Math.PI * (s - 475)) / 180) ** 2 : 0;
-export const grade = (s: number) => (slope(s + 0.65) - slope(s - 0.65)) / 1.3;
-export const platforms = [
-  [438, 498, 8, 6],
-  [518, 548, 4, 3],
-  [564, 592, 5, 2.4],
-];
 export function deck(s: number, x: number) {
   for (const [a, b, w, h] of platforms)
     if (s >= a && s <= b && Math.abs(x - (a === 438 ? 0 : split(s))) <= w)
@@ -145,7 +166,7 @@ type Debris = {
   angle: number;
   spin: number;
 };
-export function race(mode = "solo", humans = 1, end = 750) {
+export function race(mode = "solo", humans = 1, end = shortEvent.end) {
   return {
     mode,
     humans,
@@ -1009,7 +1030,7 @@ export function tick(g: Game, keys: number[], dt = 1 / 60) {
       r.h = 0;
       cue(i, "bike");
     }
-    if (r.zone < 5 && Math.floor(r.s / 400) > r.zone) {
+    if (r.zone < sectors.length - 1 && Math.floor(r.s / summit.sectorLength) > r.zone) {
       r.zone++;
       cue(i, ["", "pad", "fork", "vent", "cool", "cliff"][r.zone]);
     }

@@ -39,3 +39,30 @@ A rider sees movement while waiting for confirmation. This local design keeps th
 During a running race an opted-in rider may reclaim their neutral slot for 15 seconds using a private single-use token. Keep the tab open. A rematch invalidates old reservations. Never record invitation URLs, seat tokens or host keys. Legacy clients retain the original behavior. A compact client receives periodic complete states and a fresh baseline after congestion. The ordinary rate is 20 updates per second.
 
 Run node tests/multiplayer/motion.js and node tests/multiplayer/network.js. Position encoding tolerance is 0.51 mm. Events and bottle counts must match. Reject active, reused and expired seats. Ordered arrival tests simulate retransmission delay. They cannot establish actual transport loss tolerance. Use F3 to inspect, F4 to switch quality, Shift+F3 to save up to 30 minutes of anonymous samples.
+
+## M4 · Online steering and fall continuity (MP05)
+
+Steer through a packet correction without a one-frame bike roll reversal.
+The server owns hits, crashes, recovery and finish. For continuous local
+movement below a 10 m discontinuity, limit the change of displayed lateral
+velocity to 125 m/s² and lateral position correction to 6 m/s before the
+course boundary clamp. Keep forward distance monotonic in this interval.
+A real reset, stale stream or resumed session can reposition the bike.
+These are local presentation limits, not changes to handling.
+
+Run node tests/multiplayer/wiggle.js. Alternate both directions, include
+a stagger at tick 240 and replay jittered compact updates at 60 and 120 Hz
+in both slots. Require zero backward steps and residual displacement under
+10 m/s including edge clamping. Run node tests/multiplayer/fall-view.js
+with CHROME configured. For front and both side impacts require at least
+65 crash frames per slot at 60 Hz. Measure each ankle relative to its hip
+in tumbling pelvis space. No foot crosses center, no projected knee bends
+backward and ankle displacement stays under 0.13 m per frame. Check
+ground contact and recovery separately in the M5 visual review. The limb
+solver consumes only pelvis history up to the displayed instant.
+
+For side swipes only, the shoulder rolls into a slide as angular travel
+passes 1 to 2.2 radians. Reject any side-impact sample whose pelvis up
+vector has a world vertical component below −0.35. Head-on pitching over
+the bars is a separate response. The previous free spin left the two
+side fixtures inverted for 39 and 41 of 81 frames.

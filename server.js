@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { WebSocketServer } from "ws";
-import { race, tick } from "./public/sim.js";
+import { race, tick, summitEvent } from "./public/sim.js";
 const hosted = !!(process.env.RENDER || process.env.DYNASTY_ORIGIN);
 const origin = process.env.DYNASTY_ORIGIN || process.env.RENDER_EXTERNAL_URL;
 const secret = process.env.DYNASTY_HOST_KEY;
@@ -227,7 +227,7 @@ ws.on("connection", (c) => {
       if (!m.join) {
         if (
           !["race", "coop"].includes(m.mode) ||
-          ![undefined, 750, 2400].includes(m.end)
+          !summitEvent(m.end)
         )
           return reject();
         if (hosted && m.access !== secret)
@@ -238,7 +238,7 @@ ws.on("connection", (c) => {
           id,
           clients: [],
           mode: m.mode,
-          end: m.end ?? 750,
+          end: summitEvent(m.end).end,
           expires: Date.now() + ttl,
           generation: 0,
         });

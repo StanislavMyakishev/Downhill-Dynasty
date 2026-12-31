@@ -29,9 +29,9 @@ The version numbers are proposed product milestones. They do not change package 
 
 | Area | Verified starting point | What remains unproved |
 |---|---|---|
-| Build | Local fingerprint `cee313949e72` matches the development manifest (local evidence). The [68 case records](validation/coverage.md) include 14 explicitly marked feature gaps | The previous visual sign-off (local evidence) belongs to `6841626d4a80`. Never transfer it to this build |
+| Build | Local fingerprint `cee313949e72` matches the [development manifest](../../Review/validation/2026-12-30T14-53-12.715Z/run.json). The [68 case records](validation/coverage.md) include 14 explicitly marked feature gaps | The [previous visual sign-off](../../Review/validation/2026-12-30T14-21-12.015Z/review.json) belongs to `6841626d4a80`. Never transfer it to this build |
 | World | [Summit](../sim.ts) has a 750 m sprint and a 2400 m descent with a common start, fork, raised line, hazards and late flight. Ten rider slots in the normal field | One world and a short variant. Neither route diversity nor support for multiple course identities has been proved |
-| Rider | [Motion guide](principles/physics.md) covers 72 directed pose changes and 1,152 special leg samples. Flight preview (local evidence) uses scripted distance. Saddle comparison (local evidence) samples the charged pose | Sampled vertices and fixture hubs cannot exclude clipping between samples, during network interpolation or on future bikes |
+| Rider | [Motion guide](principles/physics.md) covers 72 directed pose changes and 1,152 special leg samples. [Flight preview](../../Review/validation/models/transformation.mp4) uses scripted distance. [Saddle comparison](../../Review/validation/models/saddle.jpg) samples the charged pose | Sampled vertices and fixture hubs cannot exclude clipping between samples, during network interpolation or on future bikes |
 | Presentation | The [renderer](../public/view.js) uses a retro 4:3 presentation and filtered or raw output. [Training](principles/training.md) has 12 moves, assists and replay. [PC controls](principles/controls.md) include remapping and pause | Camera choices, physical pad feel, sustained frame pacing, expanded objectives, results and accessibility remain separate checks |
 | Rooms | [Server](../server.js) owns rooms in memory, ticks at 60 Hz and normally publishes every third tick. [Room rules](principles/multiplayer.md) cover 2–4 people, host succession, assistance, rematch and neutral departed slots | No seat reclaim, durable room handoff, hosted capacity result or public network guarantee. A host is the lobby leader. The simulation stays on the server |
 | Infrastructure | [Render blueprint](../render.yaml) builds one Node service on the free plan, with / as health check. [Fingerprint code](../tests/evidence.js) covers game assets, tests and case data | Track deployment settings, service configuration and region separately. The game fingerprint omits the blueprint. Remove unused shipped assets after a dependency audit, including checking the legacy aircraft asset against the [new rig](../public/airframe.js) |
@@ -61,7 +61,7 @@ Keep the approved split stamina and trick meters, readiness for Signature only, 
 
 ## First sprint
 
-1. **Freeze evidence before edits.** Resolve the fingerprint using [the existing runner](validation/README.md). Open the latest development logs, previous review, One Legger comparison (local evidence) and flight preview. List flags and deliberately reproduce the former crossed-knee, high-seat and instant-aircraft faults in test copies. Record a failure for the intended reason.
+1. **Freeze evidence before edits.** Resolve the fingerprint using [the existing runner](validation/README.md). Open the latest development logs, previous review, [One Legger comparison](../../Review/validation/trick-audit/01-one-legger.mp4) and flight preview. List flags and deliberately reproduce the former crossed-knee, high-seat and instant-aircraft faults in test copies. Record a failure for the intended reason.
 2. **Capture a baseline RC.** Run the full release workflow against the untouched build. Inspect both course lengths, including the frame before and after each flight endpoint. Preserve the verdict even if rejected. Do not overwrite the 4.7 release.
 3. **Implement A02–A04 in the existing browser probes and evidence manifest.** Keep diagnostic cameras out of production. Add checks for missing recordings, duplicate or frozen frames and invalid event order. Add a dedicated review verdict for flight, body fit and remote motion. Run both development and release workflows anew as soon as the fingerprint changes.
 4. **Open staging work in parallel with review.** Write the room protocol and service budget. Prepare a staging-only configuration, no public invite. Rehearse H01–H03 and H05–H06 after M5 sign-off. Fix the earliest divergent simulation tick or visible frame, replay the negative control and rerun the gate.
@@ -295,3 +295,25 @@ Repair / old failing fixture / rerun ID / residual limitations / verdict
 **Example of correct triage.** A teammate sees a wheel snap back at landing. Preserve the affected server tick, snapshot arrival sequence and both screens. Compare the transition fraction on each side of the endpoint. If simulation values disagree, investigate course or state replication. If they agree but rendered travel differs, replay interpolation and the wheel transform at the observed draw schedule. If transforms agree, inspect visibility, camera and overlapping panels. Require the original failure to disappear in both directions, with uninterrupted bike control and no extra score event. Attach the repaired clip and regression to A03 and H05.
 
 **Definition of done.** A first-time rider can create an invite, learn the core actions, join friends, choose any supported course, race and help teammates, survive a connection interruption, settle the same result, save progress and rematch. The entire portfolio has current evidence and the operator can safely decline new rooms, recover or revert. Claim only the measured scope of alignment.
+
+## M6.1 · Summit course foundation
+
+O01 now owns two named events. Its profile, split, deck list, sector spacing
+and event definitions live in [sim.ts](../sim.ts). The menu, finish banners
+and server use that definition. Existing clients still send distance.
+[RD03](principles/physics.md#r4--one-summit-profile-for-both-events) runs
+with the core suite.
+
+For the migration only, compare [before](../../Review/m6/before.txt) and
+[after](../../Review/m6/after.txt) using [the trace script](../../Review/m6/drift.mjs)
+on Node 24.18.0. Hash terrain samples from −10 through 2450 m every 0.125 m,
+then all ten riders and events after every tick of each pedal-only race.
+Both traces and the terrain matched. Future intentional physics edits need
+their own acceptance conditions.
+
+Next, give directed routes and contact layers stable identifiers. Record
+course and event IDs in replay and room messages before accepting an event
+with the same distance on another course. Exercise missing edges, layer
+swaps, blocked resets and branch reachability for C01. Keep C01 open until
+those checks pass. O01 still contains location-specific recovery and art
+rules. The observatory trail and Ochre Basin require separate qualification.
