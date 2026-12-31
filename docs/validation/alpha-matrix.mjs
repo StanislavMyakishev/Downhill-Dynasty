@@ -5,15 +5,17 @@ import {randomBytes} from "node:crypto";
 import assert from "node:assert/strict";
 import {setTimeout as wait} from "node:timers/promises";
 import {split} from "../../public/sim.js";
-const access=randomBytes(24).toString("hex"), origin="https://alpha.invalid";
-Object.assign(process.env,{DYNASTY_ORIGIN:origin,DYNASTY_HOST_KEY:access,DYNASTY_ROOMS:"12"});
+import {readFileSync} from "node:fs";
+const remote=process.env.DYNASTY_VALIDATE_RENDER==="1";
+const access=remote?readFileSync(0,"utf8").trim():randomBytes(24).toString("hex"), origin=remote?"https://downhill-dynasty-awx2.onrender.com":"https://alpha.invalid";
+if(!remote)Object.assign(process.env,{DYNASTY_ORIGIN:origin,DYNASTY_HOST_KEY:access,DYNASTY_ROOMS:"12"});
 async function game(url,mode,end,size){
  const all=[], started=Date.now();
  let join;
  try{
  for(let i=0;i<size;i++){
  const c=new WebSocket(url.replace("http","ws"),{origin});all.push(c);
- await once(c,"open");
+ await once(c,"open",{signal:AbortSignal.timeout(20000)});
  let seq=0,mask=-1;
  c.samples=new Map();
  c.on("message",raw=>{
@@ -29,7 +31,9 @@ async function game(url,mode,end,size){
  }
  });
  c.send(JSON.stringify(join?{join,protocol:51}:{mode,end,protocol:51,access}));
- await once(c,"message");join=c.state.id;
+ await once(c,"message",{signal:AbortSignal.timeout(15000)});
+ assert(!c.state.denied && c.state.id,"Admission failed");
+ join=c.state.id;
  }
  all[0].send(JSON.stringify({start:true,generation:0}));
  while(!all.every(c=>c.state.ready&&c.state.g?.done)){
@@ -50,4 +54,9 @@ async function game(url,mode,end,size){
  console.log(mode,end,size,"matched",matched,"rematch pass");
  }finally{for(const c of all)c.terminate()}
 }
-await serve(url=>Promise.all(["race","coop"].flatMap(mode=>[750,2400].flatMap(end=>[2,3,4].map(n=>game(url,mode,end,n))))));
+if(remote){
+ assert(/^[a-zA-Z0-9_+\/=-]{24,128}$/.test(access));
+ for(const size of [2,3,4]){
+   await Promise.all(["coop","race"].flatMap(mode=>[750,2400].map(end=>game(origin,mode,end,size))));
+ }
+}else await serve(url=>Promise.all(["race","coop"].flatMap(mode=>[750,2400].flatMap(end=>[2,3,4].map(n=>game(url,mode,end,n))))));

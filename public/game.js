@@ -138,7 +138,8 @@ let generation = 0,
   inputSeq = 0,
   lastUpdate = 0;
 setInterval(() => {
-  if (!socket || menu.hidden || socket.readyState !== 1) return;
+  // Lobbies are event-driven. Only a running race has a continuous snapshot stream.
+  if (!socket || !menu.hidden || socket.readyState !== 1) return;
   if (performance.now() - lastUpdate > 4500)
     socket.close(4006, "Connection lost. Create a new room.");
 }, 500);

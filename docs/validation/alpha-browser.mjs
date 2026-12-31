@@ -29,6 +29,8 @@ await serve(async url=>{
  await a.waitForSelector("#invite");
  const link=await a.inputValue("#invite");
  assert(link.startsWith(origin+"/#room=")&&!link.includes(access));
+ await a.waitForTimeout(6500); // A quiet lobby must survive the race snapshot timeout.
+ assert(await a.isVisible("#invite"));
  const guest=await tab();await guest.goto(link);
  await guest.waitForSelector("#invite");
  assert.equal(guest.url(),origin+"/");
