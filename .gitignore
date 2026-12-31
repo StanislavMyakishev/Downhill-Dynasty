@@ -1,0 +1,12 @@
+node_modules/
+public/lib/
+public/sim.js
+.DS_Store
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+Review/
