@@ -1,3 +1,4 @@
+import { gunzipSync } from "node:zlib";
 import { serve } from "../server.js";
 import WebSocket from "ws";
 import { once } from "node:events";
@@ -23,7 +24,10 @@ await serve(async (url) => {
     const c = new WebSocket(endpoint, { origin });
     sockets.push(c);
     await once(c, "open");
-    c.on("message", (raw) => (c.state = JSON.parse(raw)));
+    c.on("message", (raw, binary) => {
+      c.state = JSON.parse(binary ? gunzipSync(raw) : raw);
+      if (c.state.g) assert.equal(binary, !!m.gzip);
+    });
     send(c, { protocol: 51, ...m });
     if (code) {
       await once(c, "message");
@@ -38,7 +42,7 @@ await serve(async (url) => {
     await open({ ...host, protocol: 50 }, 4004);
     await open({ mode: "coop" }, 4003);
     await open({ join: "0".repeat(32) }, 4000);
-    const a = await open(host),
+    const a = await open({ ...host, gzip:true }),
       b = await open({ ...host, mode: "race", end: 2400 });
     assert.notEqual(a.state.id, b.state.id);
     await open(host, 4005);

@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -71,9 +72,8 @@ function canStart(r) {
 function send(r) {
   const ready = canStart(r);
   for (let [i, c] of r.clients.entries())
-    if (c?.readyState === 1 && c.bufferedAmount < 64000)
-      c.send(
-        JSON.stringify({
+    if (c?.readyState === 1 && c.bufferedAmount < 64000) {
+      const message = JSON.stringify({
           id: r.id,
           generation: r.generation,
           ack: c.applied ?? 0,
@@ -84,18 +84,14 @@ function send(r) {
           g: r.g,
           mode: r.mode,
           end: r.end,
-        }),
-      );
+        });
+      c.send(c.gzip && r.g ? gzipSync(message, {level:1}) : message);
+    }
 }
 const ws = new WebSocketServer({
   noServer: true,
   maxPayload: 512,
-  perMessageDeflate: {
-    serverNoContextTakeover: true,
-    clientNoContextTakeover: true,
-    threshold: 1024,
-    zlibDeflateOptions: { level: 1 },
-  },
+  perMessageDeflate: false,
 });
 server.on("upgrade", (req, socket, head) => {
   const expected = hosted ? origin : "http://" + req.headers.host;
@@ -160,7 +156,8 @@ ws.on("connection", (c) => {
     if (!r) {
       if ((hosted || m.protocol !== undefined) && m.protocol !== 51)
         return deny(4004, "Version mismatch. Reload the game.");
-      if (!only("join", "mode", "end", "protocol", "access")) return reject();
+      if (!only("join", "mode", "end", "protocol", "access", "gzip")) return reject();
+      c.gzip = m.gzip === true;
       if (
         m.join !== undefined &&
         !/^[a-f0-9]{32}$/.test(typeof m.join === "string" ? m.join : "")

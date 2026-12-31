@@ -166,15 +166,25 @@ function connect(mode, join, access) {
     socket.send(
       JSON.stringify({
         protocol: 51,
+        gzip: typeof DecompressionStream === "function",
         access,
         mode,
         join,
         end: +$("course").value,
       }),
     );
-  socket.onmessage = (e) => {
+  // Preserve wire order across asynchronous decompression and rematches.
+  let reading = Promise.resolve();
+  socket.onmessage = ({data}) => {
+    reading = reading.then(async () => {
+      if (client !== socket) return;
+      const text = typeof data === "string" ? data :
+        await new Response(data.stream().pipeThrough(new DecompressionStream("gzip"))).text();
+      if (client === socket) receive(JSON.parse(text));
+    }).catch(() => disconnect({reason:"Room update failed. Please reload."}));
+  };
+  function receive(m) {
     clearTimeout(timeout);
-    let m = JSON.parse(e.data);
     if (m.denied) return disconnect({ code: m.denied, reason: m.reason });
     lastUpdate = performance.now();
     presentation.ack(m.ack);
