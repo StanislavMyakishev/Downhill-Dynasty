@@ -1,0 +1,368 @@
+<!doctype html><meta charset="utf-8" /><title>Downhill Dynasty • Kīlauea</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #090e16;
+    color: white;
+    font: bold min(2.2vw, 2.9vh) Arial;
+    display: grid;
+    place-items: center;
+    height: 100dvh;
+  }
+  main {
+    position: relative;
+    width: min(100vw, 133.333vh);
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    background: #455568;
+  }
+  canvas,
+  section {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+  }
+  canvas {
+    image-rendering: auto;
+  }
+  section {
+    --gold: #ffe887;
+    isolation: isolate;
+    padding: 5.5% 6%;
+    background:
+      linear-gradient(99deg, #031026ed 0%, #12264f9c 33%, transparent 62%),
+      linear-gradient(transparent 72%, #041328ee);
+  }
+  section:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background: repeating-linear-gradient(
+      0deg,
+      #06112a0a 0 1px,
+      transparent 1px 3px
+    );
+  }
+  h1 {
+    width: 63%;
+    transform: rotate(-5deg) skew(-15deg);
+    font:
+      1000 min(8vw, 10.66vh) / 0.8 Impact,
+      "Arial Black",
+      sans-serif;
+    letter-spacing: -0.08em;
+    margin: 2.6% 0 6%;
+    filter: drop-shadow(0.038em 0.048em 0 #111633)
+      drop-shadow(0.018em 0.02em 0 #899abe);
+  }
+  h1 span,
+  h1 em {
+    display: block;
+    color: transparent;
+    background: linear-gradient(#fff 25%, #acc7ee 56%, #f6fcff 92%);
+    background-clip: text;
+    -webkit-text-stroke: 0.016em #f2faff;
+  }
+  h1 em {
+    font-size: 1.26em;
+    font-style: normal;
+    background-image: linear-gradient(#fffdbe, #ffb32c 53%, #ff6314 95%);
+    -webkit-text-stroke-color: #ffe372;
+  }
+  small {
+    display: inline-block;
+    font: 900 italic 0.7em Arial;
+    letter-spacing: 0.18em;
+    color: #d4e5ff;
+    border-bottom: 2px solid #a1c6e7;
+    padding: 0 2% 0.65% 0;
+  }
+  #options,
+  #room {
+    width: 45%;
+    transform: skew(-9deg);
+  }
+  button,
+  select,
+  input {
+    font: italic 900 0.92em Arial;
+    letter-spacing: 0.045em;
+    color: #d9ebff;
+    text-shadow: 1px 2px #071323;
+    display: block;
+    width: 100%;
+    margin: 1.9% 0;
+    padding: 2.65% 5%;
+    border: none;
+    border-top: 1px solid #93abce;
+    border-bottom: 2px solid #020d25;
+    clip-path: polygon(0 0, 94% 0, 100% 100%, 0 100%);
+    background: linear-gradient(175deg, #495e85ee, #0f2244de 55%, #26395de8);
+    cursor: pointer;
+    text-align: left;
+    border-left: 5px solid #98b3dc;
+    border-radius: 0;
+  }
+  button:focus,
+  button:hover,
+  #options:not(:has(button:hover, button:focus)) #solo {
+    background: linear-gradient(177deg, #fff3a4, #f6a318 52%, #cf4d08);
+    color: #171727;
+    text-shadow: 0 1px #ffcf74;
+    transform: translateX(5%);
+    border-color: #ffe798;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+  select,
+  input {
+    font-size: 0.77em;
+    color: var(--gold);
+    background: #05132ad9;
+    clip-path: none;
+  }
+  footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1.45% 5%;
+    border-top: 2px solid #7295bb;
+    background: #03102bd9;
+    color: #deecff;
+    font-size: 0.67em;
+    line-height: 1.7;
+    letter-spacing: 0.025em;
+  }
+  #sub::first-line {
+    font-size: 1.36em;
+    color: white;
+  }
+  #sub {
+    position: absolute;
+    bottom: 2%;
+    left: 18%;
+    right: 18%;
+    text-align: center;
+    text-shadow:
+      2px 2px 1px black,
+      -1px -1px 1px black;
+    -webkit-text-stroke: 0.2px black;
+  }
+  #msg {
+    color: #d5ff32;
+    font-size: 0.8em;
+  }
+  #mix {
+    position: absolute;
+    right: 4%;
+    bottom: 17%;
+    width: 36%;
+    background: linear-gradient(115deg, #051530f5, #122448db);
+    border-top: 3px solid #ffc343;
+    padding: 1.6% 2%;
+    font: 900 italic 0.7em Arial;
+    letter-spacing: 0.045em;
+  }
+  #mix summary {
+    cursor: pointer;
+    color: #ffe887;
+  }
+  #mix label {
+    display: grid;
+    grid-template-columns: 30% 52% 18%;
+    align-items: center;
+    margin-top: 5%;
+  }
+  #mix input {
+    padding: 0;
+    border: 0;
+    accent-color: #ffbb32;
+  }
+  #mix output {
+    text-align: right;
+  }
+  #hype {
+    margin-top: 6%;
+    font-size: 0.86em;
+  }
+  #hype[aria-pressed="true"] {
+    border-left-color: #ffb223;
+    color: #ffe887;
+  }
+  #hype:hover,
+  #hype:focus {
+    color: #171727;
+  }
+  #sub.live {
+    left: 10%;
+    right: 10%;
+    font-size: 0.87em;
+  }
+  #audioState {
+    display: block;
+    font-size: 0.8em;
+    margin-top: 5%;
+    color: #abe4ff;
+  }
+  #notice {
+    position: absolute;
+    top: 19%;
+    width: 100%;
+    text-align: center;
+    color: #ffe887;
+    text-shadow: 2px 2px #061025;
+    pointer-events: none;
+    font-style: italic;
+    font-size: 0.8em;
+  }
+  [hidden] {
+    display: none;
+  }</style
+><link rel="stylesheet" href="./controls.css" />
+<main>
+  <canvas id="world"></canvas
+  ><canvas id="hud" width="600" height="448"></canvas>
+  <div id="sub"></div>
+  <section id="menu">
+    <small>01　/　KĪLAUEA　 •　 HAWAIʻI</small>
+    <h1><span>DOWNHILL</span><em>DYNASTY</em></h1>
+    <div id="options" hidden>
+      <select id="course">
+        <option value="750">SUMMIT　 /　 750 M</option>
+        <option value="2400">FULL DESCENT　 /　 2.4 KM</option>
+      </select>
+      <button id="solo">01　 RIDE SOLO</button
+      ><button id="coop">02　 CREATE CO-OP</button
+      ><button id="race">03　 CREATE RACE</button
+      ><button id="join">04　 JOIN ROOM</button
+      ><button id="training">05　 TRAINING</button>
+    </div>
+    <dialog id="alphaKey"><form method="dialog">
+      <label>PRIVATE ALPHA · HOST KEY<br><input type="password" id="access" maxlength="128" autocomplete="off"></label>
+      <button value="host">CREATE ROOM</button><button value="cancel">CANCEL</button>
+    </form></dialog>
+    <div id="room" hidden>
+      <input readonly id="invite" /><button id="copy">COPY INVITE</button
+      ><button id="start">START RACE</button><button id="leave">LEAVE</button>
+    </div>
+    <div id="msg" role="status">LOADING THE RIDGE…</div>
+    <footer id="basics"></footer>
+    <details id="mix" hidden>
+      <summary>♫　AUDIO MIX</summary>
+      <label
+        >MUSIC<input
+          aria-label="Music"
+          type="range"
+          id="music"
+          value="55" /><output></output
+      ></label>
+      <label
+        >VOICE<input
+          aria-label="Voice"
+          type="range"
+          id="voice"
+          value="95" /><output></output
+      ></label>
+      <label
+        >FX<input
+          aria-label="Effects"
+          type="range"
+          id="fx"
+          value="75" /><output></output
+      ></label>
+      <button id="hype" aria-pressed="true">LIVE COMMENTARY • ON</button>
+      <button id="listen">▶　TEST MIX</button>
+      <span id="audioState" role="status">PLAY TO ENABLE AUDIO</span>
+    </details>
+  </section>
+  <div id="notice" role="status"></div>
+  <aside id="lesson" hidden>
+    <span id="tip"></span><button id="skipTips">Skip tips</button>
+  </aside>
+  <div id="practice" hidden>
+    <div id="practiceTop">
+      <strong id="practiceTitle"></strong><span id="practiceCue"></span
+      ><button id="speed"></button>
+    </div>
+    <div id="practiceBottom">
+      <div id="feedback" aria-live="polite"></div>
+      <div id="liveKeys"></div>
+      <div class="practiceActions">
+        <button id="catalogueBtn">Catalogue</button
+        ><button id="replay">Replay</button
+        ><button id="retry">Retry · Enter</button>
+      </div>
+    </div>
+  </div>
+  <dialog id="catalogue" aria-labelledby="catalogueTitle">
+    <header>
+      <h2 id="catalogueTitle">TRICK TRAINING</h2>
+      <button id="catalogueBack">BACK　 ESC</button>
+    </header>
+    <div id="library">
+      <div id="moves"></div>
+      <div id="demo">
+        <div id="previewMat"><div id="motionPreview" role="img"></div></div>
+        <div id="moveInfo"></div>
+        <p id="moveHint"></p>
+      </div>
+    </div>
+    <div class="toggles">
+      <label
+        ><input id="fullMeter" type="checkbox" checked /> Full trick
+        meter</label
+      ><label><input id="slower" type="checkbox" checked /> Slow motion</label>
+    </div>
+    <p>Automatic jump · Unlimited stamina · Release poses before landing.</p>
+    <button id="launch">PRACTICE</button>
+  </dialog>
+  <div id="board" hidden></div>
+  <dialog id="pauseBox">
+    <small>DOWNHILL DYNASTY　 /　 KĪLAUEA</small>
+    <h2 id="pauseTitle">PAUSED</h2>
+    <p id="pauseInfo"></p>
+    <button id="resume">RESUME</button>
+    <button id="openGuide">CONTROLS　 /　 F1</button>
+    <button id="tipsToggle" hidden></button
+    ><button id="restart">RESTART SOLO</button>
+    <button id="exitRace">LEAVE RACE</button>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <header>
+      <h2 id="guideTitle">CONTROLS</h2>
+      <button id="closeGuide">BACK　 ESC</button>
+    </header>
+    <nav>
+      <button data-tab="ride">Riding</button
+      ><button data-tab="air">Tricks</button
+      ><button data-tab="other">System</button>
+      <select id="layout" aria-label="Keyboard preset">
+        <option value="modern">PC DEFAULT</option>
+        <option value="legacy">LEGACY</option>
+      </select>
+    </nav>
+    <p id="hint"></p>
+    <div id="bindings"></div>
+    <header>
+      <p id="message" role="status"></p>
+      <button id="defaults">Restore defaults</button>
+    </header>
+  </dialog>
+</main>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "./lib/build/three.module.js",
+      "three/addons/": "./lib/jsm/"
+    }
+  }
+</script>
+<script type="module" src="./game.js"></script>

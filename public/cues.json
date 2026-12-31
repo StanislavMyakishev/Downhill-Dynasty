@@ -1,0 +1,418 @@
+{
+  "count": [
+    "文明骑车，谁也别挤！",
+    "Ride politely. No pushing!"
+  ],
+  "go": [
+    "走！",
+    "Go!"
+  ],
+  "punch": [
+    "说好不挤，手先走了！",
+    "So much for manners!"
+  ],
+  "kick": [
+    "借过，我腿有点长！",
+    "Sorry, long legs!"
+  ],
+  "hip": [
+    "屁股比车先到！",
+    "My backside got there first!"
+  ],
+  "stick": [
+    "让一让，量个车距！",
+    "Just measuring the gap!"
+  ],
+  "throw": [
+    "来，补点水！",
+    "Time to hydrate!"
+  ],
+  "hit": [
+    "水送到了，签收！",
+    "Water delivered. Sign here!"
+  ],
+  "empty": [
+    "哎，人呢？",
+    "Where’d everybody go?"
+  ],
+  "pair": [
+    "一眨眼，倒了俩！",
+    "Two down in a blink!"
+  ],
+  "triple": [
+    "第三位也倒了！",
+    "That’s three down!"
+  ],
+  "pass": [
+    "不好意思，先走一步！",
+    "Excuse me, coming through!"
+  ],
+  "lead": [
+    "第一了？后面别提醒他们！",
+    "First? Don’t tell the others!"
+  ],
+  "jump": [
+    "谁把路收走了？",
+    "Who took the road away?"
+  ],
+  "chain": [
+    "再转一圈，找找地面！",
+    "One more spin. Where’s the ground?"
+  ],
+  "land": [
+    "两轮着地，算我会骑！",
+    "Both wheels down. I meant that!"
+  ],
+  "bail": [
+    "分没了，姿势还在。",
+    "Lost the points. Kept the pose."
+  ],
+  "tree": [
+    "这棵树，防守真好。",
+    "Great defense by that tree."
+  ],
+  "pad": [
+    "停机坪只停飞机啊？",
+    "Aircraft parking only?"
+  ],
+  "recover": [
+    "躺够了，接着骑！",
+    "Nap’s over. Back on!"
+  ],
+  "walk": [
+    "借过！刹车在路上！",
+    "Excuse me! Brakes are coming!"
+  ],
+  "boar": [
+    "野猪也报了名？",
+    "The boar entered too?"
+  ],
+  "gate": [
+    "这关咱们包了！",
+    "That gate is ours!"
+  ],
+  "fork": [
+    "这条近路，有点陡啊！",
+    "That shortcut’s steep!"
+  ],
+  "boost": [
+    "慢点，我还没坐稳！",
+    "Wait, I’m not seated!"
+  ],
+  "power": [
+    "腿又有电了！",
+    "Legs recharged!"
+  ],
+  "weapon": [
+    "装备升级，礼貌下线！",
+    "Gear up. Manners off!"
+  ],
+  "points": [
+    "捡个分，顺便回口气。",
+    "Points and a breather."
+  ],
+  "save": [
+    "这就起来了？",
+    "Back up already?"
+  ],
+  "vent": [
+    "前方高温，别停车！",
+    "Hot zone. Keep moving!"
+  ],
+  "lava": [
+    "这温泉还挺浅。",
+    "Nice shallow hot spring."
+  ],
+  "fire": [
+    "等会儿，坐垫着了！",
+    "Wait, the seat’s on fire!"
+  ],
+  "cool": [
+    "熟了半边，还能骑！",
+    "Half cooked. Still rolling!"
+  ],
+  "draft": [
+    "前面破风，后面省腿！",
+    "You take the wind, I rest my legs!"
+  ],
+  "sync": [
+    "这落地，跟排练过似的！",
+    "Did we rehearse that landing?"
+  ],
+  "aid": [
+    "人捞回来了，车也在！",
+    "Rider recovered. Bike too!"
+  ],
+  "ready": [
+    "全队攒满了，谁来开？",
+    "Team boost ready. Who’s got it?"
+  ],
+  "burst": [
+    "一起冲，尾灯见！",
+    "Everybody punch it!"
+  ],
+  "cliff": [
+    "前面没路了？",
+    "Out of road?"
+  ],
+  "wings": [
+    "那就把车把展开！",
+    "Then unfold the handlebars!"
+  ],
+  "fan": [
+    "带风扇，还带喷火！",
+    "A fan and a flamethrower!"
+  ],
+  "bike": [
+    "各位，恢复脚蹬！",
+    "Back to pedal power!"
+  ],
+  "sand": [
+    "海景不错，刹车呢？",
+    "Great view. Where are the brakes?"
+  ],
+  "win": [
+    "第一名！赢了！",
+    "First place! Victory!"
+  ],
+  "late": [
+    "下回再来！",
+    "Next time!"
+  ],
+  "tumble": [
+    "人过线了，车还在想。",
+    "I finished. The bike’s deciding."
+  ],
+  "last": [
+    "还差一位，给他留条道！",
+    "One left. Clear a lane!"
+  ],
+  "return": [
+    "队友回来了，接着冲！",
+    "Teammate back. Let’s ride!"
+  ],
+  "bonus": [
+    "全队到齐，加分！",
+    "Together! Team bonus!"
+  ],
+  "intro": [
+    "各位扶稳了啊，今天咱们骑车下火山！",
+    "Hang on, we're riding down a volcano!"
+  ],
+  "launch": [
+    "走走走走走！腿给我抡起来！",
+    "Go, go, go! Spin those legs!"
+  ],
+  "pedal": [
+    "我踩我踩我使劲踩，脚蹬子都冒烟了！",
+    "Pedal harder! The pedals are smoking!"
+  ],
+  "spin": [
+    "这两条腿转得比电风扇还快！",
+    "Those legs could power a fan!"
+  ],
+  "fast": [
+    "嚯！这速度，导航都跟不上了！",
+    "Even the GPS can't keep up!"
+  ],
+  "speed": [
+    "慢点慢点！我眼珠子还在上个弯呢！",
+    "My eyeballs are still back at that turn!"
+  ],
+  "brake": [
+    "哎哎哎！刹车一捏，后边儿全上来了！",
+    "Hit the brakes and here they come!"
+  ],
+  "slow": [
+    "您这是下山呢，还是出来遛弯儿呢？",
+    "Downhill race or Sunday stroll?"
+  ],
+  "left": [
+    "往左一拐！哎哟，差点把腰闪了！",
+    "Left! There goes my back!"
+  ],
+  "right": [
+    "右边右边！车过去了，人跟上啊！",
+    "Right! Your bike's through, catch up!"
+  ],
+  "edge": [
+    "回来回来！再往边儿上骑就得买降落伞了！",
+    "Back up! Any wider and we'll need a parachute!"
+  ],
+  "dirt": [
+    "专挑烂路走是吧？我牙都快颠掉了！",
+    "The rough stuff? My teeth are rattling!"
+  ],
+  "drop": [
+    "好家伙，这坡儿陡得我都看见头顶了！",
+    "That drop's steep enough to see my own helmet!"
+  ],
+  "steep": [
+    "前面这一下，胃先下去，人还在上面！",
+    "My stomach dropped before I did!"
+  ],
+  "ramp": [
+    "前面跳台！给大伙儿整点儿活儿！",
+    "Ramp ahead! Give us a show!"
+  ],
+  "jump2": [
+    "起飞！",
+    "Liftoff!"
+  ],
+  "flip": [
+    "哎哟！空中大翻身！",
+    "Whoa! Midair flip!"
+  ],
+  "flip2": [
+    "转转转！脑袋朝上啊！",
+    "Spin! Head up!"
+  ],
+  "land2": [
+    "稳稳落地！掌声呢？我问你掌声呢！",
+    "Stuck it! Where's my applause?"
+  ],
+  "crash": [
+    "哎呀我的妈呀！这脸刹比手刹还灵！",
+    "That face brake beats a handbrake!"
+  ],
+  "back": [
+    "没事没事！拍两下土又是一条好汉！",
+    "Dust off! We're back in business!"
+  ],
+  "close": [
+    "哥们儿借过！咱俩车把都快拧一块儿了！",
+    "Move over! Our bars are tangled!"
+  ],
+  "overtake": [
+    "超过去了！刚才谁说我不行来着？",
+    "Passed! Who said I couldn't?"
+  ],
+  "lost": [
+    "哎！谁从我旁边儿嗖一下就过去了？",
+    "Hey! Who just flew past me?"
+  ],
+  "first": [
+    "第一啦！别回头，回头容易出事儿！",
+    "First! Eyes forward, please!"
+  ],
+  "draft2": [
+    "贴住他，蹭个顺风，咱省两口气儿！",
+    "Catch his slipstream and save your legs!"
+  ],
+  "boost2": [
+    "捡到啦！哎哟我去，车要窜出去了！",
+    "Got it! This bike's taking off!"
+  ],
+  "attack": [
+    "走你！这瓶水你喝也得喝，不喝也得喝！",
+    "Catch! You're getting that water either way!"
+  ],
+  "smack": [
+    "中了中了！这水瓶子还带瞄准的！",
+    "Direct hit! A guided water bottle!"
+  ],
+  "graze2": [
+    "哎！谁扔的瓶子？差点儿给我开瓢了！",
+    "Who threw that? Nearly cracked my helmet!"
+  ],
+  "summit": [
+    "山顶风是真大呀，吹得我嘴都合不上了！",
+    "Summit wind's blowing my mouth wide open!"
+  ],
+  "dome": [
+    "瞧见那天文台没？看看咱能飞多高！",
+    "See the observatory? Track our altitude!"
+  ],
+  "branch": [
+    "两条路！选一个，选一个，别骑中间啊！",
+    "Two trails! Pick one, stay out of the middle!"
+  ],
+  "rock": [
+    "这边儿是悬崖！咱可没买飞行保险啊！",
+    "Cliffs! We skipped flight insurance!"
+  ],
+  "hot": [
+    "前面熔岩管！咱这轮胎可不耐烤啊！",
+    "Lava tube! These tires aren't heatproof!"
+  ],
+  "forest": [
+    "进雨林了！树大哥，麻烦您让一让！",
+    "Rainforest! Trees, make way!"
+  ],
+  "sea": [
+    "看海看海！哎别看海，看路看路！",
+    "Look at the sea! Wait, eyes on the road!"
+  ],
+  "glide": [
+    "车把一展开，哎嘿，我还真飞起来了！",
+    "Bars out and hey, I'm actually flying!"
+  ],
+  "air": [
+    "各位乘客请注意，本次航班没有座椅靠背！",
+    "Attention passengers, no reclining seats!"
+  ],
+  "ground": [
+    "落地了啊，飞机又变回自行车了！",
+    "Touchdown! We're a bike again!"
+  ],
+  "home": [
+    "最后这点儿路了！有劲儿全给我使出来！",
+    "Home stretch! Give it everything!"
+  ],
+  "victory": [
+    "漂亮！拿下！我就说这车有点儿东西吧！",
+    "We won! Told you this bike had it!"
+  ],
+  "finish": [
+    "到了到了！名次先不提，人齐就行！",
+    "Made it! Let's skip the standings!"
+  ],
+  "quiet1": [
+    "怎么突然这么安静？你们背着我练绝招呢？",
+    "Awfully quiet. Practicing secret moves?"
+  ],
+  "quiet2": [
+    "骑得这么稳，我都能腾出手来泡杯茶了！",
+    "Smooth enough to brew tea!"
+  ],
+  "quiet3": [
+    "我说哥们儿，来个花活儿呗，我词儿快没了！",
+    "Try a trick! I'm running out of material!"
+  ],
+  "quiet4": [
+    "再这么骑下去，我可要开始报菜名了啊！",
+    "Keep this up and I'll read you the menu!"
+  ],
+  "quiet5": [
+    "哎，观众朋友们别走啊，精彩的马上就来！",
+    "Stay with us! Here comes the good part!"
+  ],
+  "quiet6": [
+    "这一路平平安安的，我怎么反倒有点儿慌呢？",
+    "It's too peaceful. Should I worry?"
+  ],
+  "quiet7": [
+    "咱这车除了铃铛不响，哪儿都响！",
+    "Everything rattles except the bell!"
+  ],
+  "quiet8": [
+    "我这嘴骑得比他这两条腿都累！",
+    "My mouth's working harder than his legs!"
+  ],
+  "quiet9": [
+    "听听这风声！我还以为旁边儿开了辆火车！",
+    "That wind sounds like a train!"
+  ],
+  "quiet10": [
+    "我数仨数啊，一二三！哎，什么也没发生！",
+    "One, two, three! Absolutely nothing!"
+  ],
+  "team": [
+    "兄弟们一起冲啊，一个都别落下！",
+    "Charge together! Nobody left behind!"
+  ],
+  "pack": [
+    "这哪儿是比赛啊？这分明是早高峰啊！",
+    "Is this a race or rush hour?"
+  ]
+}

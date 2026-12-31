@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: downhill-dynasty
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /ready
+    envVars:
+      - key: DYNASTY_HOST_KEY
+        generateValue: true
+      - key: DYNASTY_ROOMS
+        value: "4"

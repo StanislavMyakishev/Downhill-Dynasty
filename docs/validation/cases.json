@@ -1,0 +1,1137 @@
+[
+  {
+    "id": "IN01",
+    "title": "Shared keys",
+    "source": "L Controls",
+    "owner": "public/game.js",
+    "steps": "Hold W and Up. Release one, then the other. Reverse the order and repeat for steering and braking. Blur while holding both.",
+    "expected": "Keep the action until both keys are up. Clear all on blur.",
+    "command": "node input-test.js",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "browser"
+    ],
+    "history": {
+      "status": "Fixed",
+      "actual": "Fixed lost held input in all eight orders."
+    }
+  },
+  {
+    "id": "IN02",
+    "title": "Pedal and brake",
+    "source": "M Bike Controls",
+    "owner": "public/game.js",
+    "steps": "At 110 m and 16 m/s run 30 steps each with pedal, coast and brake. Repeat with left and right.",
+    "expected": "Pedaling beats coasting, which beats braking. Steering separates paths.",
+    "command": "node validation-test.js",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "riding"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Local response order verified. PS2 magnitudes unknown."
+    }
+  },
+  {
+    "id": "IN03",
+    "title": "Stick response",
+    "source": "M Bike Controls",
+    "owner": "public/game.js",
+    "steps": "From a straight section sweep the controller stick past ±0.2 horizontally and ±0.35 vertically. Repeat with D-pad poses.",
+    "expected": "Check for neutral drift and reliable reversal. Compare small and full steering.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "browser"
+    ],
+    "history": {
+      "status": "Review",
+      "actual": "Local steering is digital beyond the dead zone. Physical pad untested."
+    }
+  },
+  {
+    "id": "IN04",
+    "title": "Power slide",
+    "source": "M Bike Controls",
+    "owner": "public/game.js",
+    "steps": "Enter a bend with steady speed. Compare ordinary steering, rapid double direction and stick click.",
+    "expected": "Reference offers a dedicated slide. Measure turn radius and speed before defining equivalence.",
+    "command": "",
+    "priority": "P1",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "Brake changes steering but no dedicated slide input."
+    }
+  },
+  {
+    "id": "IN05",
+    "title": "Sprint economy",
+    "source": "M Energy Meter",
+    "owner": "public/game.js",
+    "steps": "Compare single and double pedal presses, deplete reserve, wait, land a trick and collect energy.",
+    "expected": "Reference sprint spends reserve. Waiting and tricks restore it.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "economy",
+      "core",
+      "browser",
+      "handover"
+    ],
+    "history": {
+      "status": "Gap",
+      "actual": "Local energy converts to upgrades and a boost. No equivalent sprint cycle."
+    }
+  },
+  {
+    "id": "IN06",
+    "title": "PC and legacy bindings",
+    "source": "L Milestone 4",
+    "owner": "public/keyboard.js",
+    "steps": "Change pedal, reject a duplicate, switch presets and reload. Test both attack sides against two targets, four jump chords in both orders, held reset and all poses.",
+    "expected": "Preserve preset bindings separately. Reset at 500 ms. Attack without steering. Resolve rotation independently of steering.",
+    "command": "npm run validate -- --release",
+    "priority": "P0",
+    "checks": [
+      "core",
+      "browser"
+    ]
+  },
+  {
+    "id": "IN07",
+    "title": "Pause and quick reference",
+    "source": "L Milestone 4",
+    "owner": "public/game.js",
+    "steps": "Open the controls with F1. Pause a solo run while pedaling. Check the clock, resume and restart. In a room pause while holding W.",
+    "expected": "Freeze solo only. Cancel charged jump and held keys. In a room the clock advances with neutral controls and restart hidden.",
+    "command": "npm run validate -- --release",
+    "priority": "P0",
+    "checks": [
+      "browser",
+      "rooms",
+      "core"
+    ]
+  },
+  {
+    "id": "RD01",
+    "title": "Jump preload",
+    "source": "M Bike Controls",
+    "owner": "sim.ts",
+    "steps": "Cross 50 m at speeds 12 and 22 with no charge. Repeat at 22 releasing full preload.",
+    "expected": "Faster run clears higher. Charged jump exceeds uncharged. Excessive lean can cause a fall.",
+    "command": "node physics-test.js",
+    "priority": "P2",
+    "checks": [
+      "core",
+      "riding"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Local peak ordering and lean failure verified."
+    }
+  },
+  {
+    "id": "RD02",
+    "title": "Banked turns",
+    "source": "M Berm Boost",
+    "owner": "sim.ts",
+    "steps": "Take low and high lines on the same bend with identical approach speed. Record exit speed and feedback.",
+    "expected": "Reference rewards a successful high bank with feedback. Separate slope and drafting effects.",
+    "command": "",
+    "priority": "P2",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "Local fork speed advantage is independent of bank technique."
+    }
+  },
+  {
+    "id": "RD03",
+    "title": "Trail boundaries",
+    "source": "M Technical Downhill",
+    "owner": "sim.ts",
+    "steps": "Run the long descent coasting, pedaling, holding either steering direction and correcting toward center.",
+    "expected": "Stay inside the trail bounds and complete the course. Inspect each unexpected fall.",
+    "command": "node regression.js",
+    "priority": "P2",
+    "checks": [
+      "core",
+      "riding"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Local shoulder slows and redirects. Reference describes replacement after leaving course."
+    }
+  },
+  {
+    "id": "RD04",
+    "title": "Split routes",
+    "source": "M Technical Downhill",
+    "owner": "sim.ts",
+    "steps": "Start at 430 m and follow each signed branch center through 655 m at speed 22.",
+    "expected": "Both routes remain rideable without forced crashes.",
+    "command": "node physics-test.js",
+    "priority": "P2",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Both local branches passed. PS2 shortcut times unknown."
+    }
+  },
+  {
+    "id": "RD05",
+    "title": "Draft",
+    "source": "L tick",
+    "owner": "sim.ts",
+    "steps": "Hold the lead rider 5 m ahead. Move from alignment to 2 m lateral separation, then past 9 m ahead.",
+    "expected": "Only the aligned follower inside range gets the local speed advantage.",
+    "command": "node validation-test.js",
+    "priority": "P2",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Aligned 5 m gap produced a speed gain. Offset and 10 m controls matched."
+    }
+  },
+  {
+    "id": "RD06",
+    "title": "Flight transition",
+    "source": "L tick",
+    "owner": "sim.ts",
+    "steps": "Ride the long course into flight and back to dirt. Check both wheel hubs, wing tips and rider tuck in both directions. Try a trick and attack at each transition.",
+    "expected": "The same wheels turn into turbines and return to the bike. Check for stuck pose, height discontinuity, duplicated rewards and loss of control.",
+    "command": "npm test",
+    "priority": "P2",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Isolated transition passed with alternating attack and pose inputs. One entry and exit event. Full course runs covered normal riding."
+    }
+  },
+  {
+    "id": "CL01",
+    "title": "Platform side",
+    "source": "T 162 line 180",
+    "owner": "sim.ts",
+    "steps": "At 580 m pass clear on both sides. From 5.35 m off branch center move inward at 2 or 8 m/s.",
+    "expected": "Clear pass stays free. Shallow approach slides. Hard contact falls and recovers off deck within 85 steps.",
+    "command": "node validation-test.js",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "contacts"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "All six local outcomes passed. No PS2 threshold inferred."
+    }
+  },
+  {
+    "id": "CL02",
+    "title": "Front wall",
+    "source": "T 162 line 180",
+    "owner": "sim.ts",
+    "steps": "Start immediately before 564 m at lateral positions 3 and 10 with 0.3 m clearance.",
+    "expected": "Only the blocked line crashes. Wipeout overrides stagger. Both detached parts stay on approach side during recovery.",
+    "command": "node wall-test.js",
+    "priority": "P1",
+    "checks": [
+      "core", "browser"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Local face and debris checks passed."
+    }
+  },
+  {
+    "id": "CL03",
+    "title": "Recovery occupancy",
+    "source": "L wreck",
+    "owner": "sim.ts",
+    "steps": "Crash at 563.95 m and park a second rider in the recovery lane. Advance recovery.",
+    "expected": "Respawn off deck and more than 2.5 m from the occupant.",
+    "command": "node wall-test.js",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "contacts"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Local occupied lane passed."
+    }
+  },
+  {
+    "id": "CL04",
+    "title": "Chain contact",
+    "source": "T 162 lines 156–158",
+    "owner": "sim.ts",
+    "steps": "Place ten riders at 0.8 m intervals. Trigger the central attack then mirror the lineup.",
+    "expected": "Same affected rider IDs on both orientations. Check low and high closing speeds separately.",
+    "command": "node checkpoint-test.js",
+    "priority": "P1",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Mirrored contact and debris assertions passed."
+    }
+  },
+  {
+    "id": "CL05",
+    "title": "Voluntary reset",
+    "source": "L wreck",
+    "owner": "sim.ts",
+    "steps": "Reset inside a tight four-person group. Advance 22 steps.",
+    "expected": "Only the resetting player falls. Detached objects do not knock down neighbors.",
+    "command": "node physics-test.js",
+    "priority": "P1",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Passed local isolation."
+    }
+  },
+  {
+    "id": "CL06",
+    "title": "Lava and airtime",
+    "source": "L lavaEdge",
+    "owner": "sim.ts",
+    "steps": "Compare shoulder contact in the cave with a jump over the hot edge.",
+    "expected": "Ground contact burns. Adequate clearance avoids the burn.",
+    "command": "node checkpoint-test.js",
+    "priority": "P1",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Local hazard assertions passed."
+    }
+  },
+  {
+    "id": "CL07",
+    "title": "High speed tunneling",
+    "source": "T 162 line 180",
+    "owner": "sim.ts",
+    "steps": "Sweep diagonally across a platform corner at maximum boosted speed. Offset start by half a tick. Mirror the path.",
+    "expected": "Check first contact against visible geometry and verify no pass through a solid face.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "contacts"
+    ],
+    "history": {
+      "status": "Review",
+      "actual": "Needs continuous geometry comparison. A sampled edge is not a full swept mesh."
+    }
+  },
+  {
+    "id": "CL08",
+    "title": "Joint continuity",
+    "source": "T 162 line 183",
+    "owner": "sim.ts",
+    "steps": "Sample side, kick and crash at matched times with 20, 30, 60, 120 Hz and irregular rendering.",
+    "expected": "Joint positions remain consistent across draw schedules.",
+    "command": "npm run test:repairs",
+    "priority": "P1",
+    "checks": [
+      "repairs"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Maximum recorded joint delta zero for sampled schedules."
+    }
+  },
+  {
+    "id": "TR01",
+    "title": "Pose entry and repeats",
+    "source": "M Tricks",
+    "owner": "sim.ts",
+    "steps": "At 5 m airborne with upward speed 5, tap each available pose three times with neutral gaps. Release and land. Measure nine joints over all 72 directed transitions including neutral. Check both knees and ankles between riding, One Legger and Cliff Hanger at 16 crank positions.",
+    "expected": "Ordinary repeat bases fall by a quarter of the original value to a 25% floor. Bank once after multipliers.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "economy",
+      "browser"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Eight poses passed. Manual documents 25% decay. Its rounding and reset scope remain unverified."
+    }
+  },
+  {
+    "id": "TR02",
+    "title": "Chaining and failure",
+    "source": "M Tricks",
+    "owner": "sim.ts",
+    "steps": "Start airborne at 110 m. Switch four poses every 12 steps, then release or hold the last one. Interrupt the pose every six ticks and compare matching skeletons at 20, 30 and 60 Hz.",
+    "expected": "Clean landing banks the combination. Held pose causes a fall and clears pending points.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "economy",
+      "browser"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Both paths passed."
+    }
+  },
+  {
+    "id": "TR03",
+    "title": "Signature eligibility",
+    "source": "M Signature Tricks",
+    "owner": "sim.ts",
+    "steps": "Start with an empty meter. Compare an advanced fourth pose before and after earning charge.",
+    "expected": "Reference requires meter readiness for the rider-specific 1000 point move.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "economy",
+      "core",
+      "browser",
+      "handover"
+    ],
+    "history": {
+      "status": "Gap",
+      "actual": "Local Signature scores immediately at zero energy. Meter design missing."
+    }
+  },
+  {
+    "id": "TR04",
+    "title": "Superstyle",
+    "source": "M Superstyling a Trick",
+    "owner": "sim.ts",
+    "steps": "Start a basic pose, then add a style input while still holding it. Compare against starting with modifier held.",
+    "expected": "Reference supports styling after entry. Review animation and whether the award is replaced or added.",
+    "command": "",
+    "priority": "P1",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "Shift selects another local pose. Scoring equivalence unknown."
+    }
+  },
+  {
+    "id": "TR05",
+    "title": "Wheel balance",
+    "source": "M Other Tricks",
+    "owner": "sim.ts",
+    "steps": "On level terrain double tap forward and backward separately. Hold and release.",
+    "expected": "Reference allows front and rear wheel balance actions.",
+    "command": "",
+    "priority": "P1",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "No distinct manual or stoppie state found."
+    }
+  },
+  {
+    "id": "TR06",
+    "title": "Flips and spins",
+    "source": "M Other Tricks",
+    "owner": "sim.ts",
+    "steps": "Compare E, K+E and A/D+E at identical jumps. Vary remaining airtime around 0.72 s. Check signed angle, axis and eased entry and exit across all 44 ticks.",
+    "expected": "Check orientation, spin direction and whether unfinished rotations fail. Compare quick launch inputs separately.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "economy",
+      "browser"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Both spins and flips banked 400 from 8 m and failed from 0.1 m with initial vertical speed −2. Exact timing boundary unknown."
+    }
+  },
+  {
+    "id": "TR07",
+    "title": "Airborne finish",
+    "source": "L tick",
+    "owner": "sim.ts",
+    "steps": "Cross each finish at height 2.6 with 400 pending and either short or long rotation remaining.",
+    "expected": "Time locks at crossing. Award 400 only on a successful landing. Finish results wait for settlement.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "economy"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "All four outcomes passed."
+    }
+  },
+  {
+    "id": "TR08",
+    "title": "Landing quality",
+    "source": "M landing advice",
+    "owner": "sim.ts",
+    "steps": "Repeat the same launch at a range of forward and backward leans. Record speed immediately before and after contact.",
+    "expected": "Aligned landing should retain more speed than a rough one. Control for grade and airtime.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "riding",
+      "economy"
+    ],
+    "history": {
+      "status": "Review",
+      "actual": "Local impact and angle affect loss. Quantitative reference unknown."
+    }
+  },
+  {
+    "id": "CB01",
+    "title": "Melee progression",
+    "source": "M Combat",
+    "owner": "sim.ts",
+    "steps": "Place a target to either side. Strike at ranks 1–4 and wait for contact.",
+    "expected": "Punch, kick, hip and stick have distinct responses. Check the local rank gained after a hit.",
+    "command": "node physics-test.js",
+    "priority": "P1",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Both directions and local rank changes passed."
+    }
+  },
+  {
+    "id": "CB02",
+    "title": "Kick reach",
+    "source": "L kickPose",
+    "owner": "sim.ts",
+    "steps": "Vary cadence, side, vertical separation and range. Include a target across the deck edge and one resetting.",
+    "expected": "A valid near kick connects. Separated or protected riders avoid phantom hits.",
+    "command": "node physics-test.js",
+    "priority": "P1",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Local reach matrix passed."
+    }
+  },
+  {
+    "id": "CB03",
+    "title": "Bottle evasion",
+    "source": "M Combat",
+    "owner": "sim.ts",
+    "steps": "Set tier five and a target ahead. Move the target laterally during the warning.",
+    "expected": "A projectile is scheduled. A successful dodge denies hit points.",
+    "command": "node physics-test.js",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "encounter",
+      "fairness"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Dodge passed. PS2 warning duration unknown."
+    }
+  },
+  {
+    "id": "CB04",
+    "title": "Weapon display",
+    "source": "M Combat Mode",
+    "owner": "public/instruments.js",
+    "steps": "At tier five compare zero and two bottles. Read instrument text and trigger an attack.",
+    "expected": "Display the usable weapon. Empty inventory falls back to stick. Loaded inventory shows count.",
+    "command": "node validation-test.js",
+    "priority": "P1",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Fixed",
+      "actual": "Fixed the empty display. Draw calls and selected attack now agree."
+    }
+  },
+  {
+    "id": "CB05",
+    "title": "Crash downgrade",
+    "source": "M Combat Upgrades",
+    "owner": "sim.ts",
+    "steps": "Crash at each combat level. Compare ordinary bail, protected bail and manual reset.",
+    "expected": "Reference loses one rank on crash. Check minimum rank and visible feedback independently.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "economy"
+    ],
+    "history": {
+      "status": "Review",
+      "actual": "Ordinary and protected bails checked at all five ranks. Ordinary loses one down to floor one. Protected keeps rank. Reset feedback still needs inspection."
+    }
+  },
+  {
+    "id": "CB06",
+    "title": "Ally damage",
+    "source": "L tick",
+    "owner": "sim.ts",
+    "steps": "Attack simultaneously in competitive and cooperative modes. Compare both riders after 15 steps.",
+    "expected": "Only competitive human riders stagger each other.",
+    "command": "node physics-test.js",
+    "priority": "P1",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Both local modes passed."
+    }
+  },
+  {
+    "id": "AI01",
+    "title": "Attack fairness",
+    "source": "L tick",
+    "owner": "sim.ts",
+    "steps": "Ride the full route with fixed input policies. Track warnings, grazes and immunity.",
+    "expected": "Where grazes occur, require a prior warning of at least 0.85 s and 5 s spacing.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "encounter",
+      "fairness",
+      "browser"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Local assertions passed. Conditional checks do not prove every event occurred."
+    }
+  },
+  {
+    "id": "AI02",
+    "title": "Field completion",
+    "source": "L race",
+    "owner": "sim.ts",
+    "steps": "Center the human rider through both distances. Allow the full AI field to run.",
+    "expected": "Every rider records a finish before the loop budget.",
+    "command": "npm run validate -- --release",
+    "priority": "P1",
+    "checks": [
+      "field",
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Both distances passed. No PS2 difficulty calibration."
+    }
+  },
+  {
+    "id": "AI03",
+    "title": "Overtaking and pathing",
+    "source": "T 162 line 182",
+    "owner": "sim.ts",
+    "steps": "Follow adjacent bots through both forks. Block one line and compare overtakes and contact frequency across runs.",
+    "expected": "Report stalled riders, repeated impacts or implausible lane changes.",
+    "command": "npm run validate -- --release",
+    "priority": "P1",
+    "checks": [
+      "field",
+      "browser"
+    ],
+    "history": {
+      "status": "Review",
+      "actual": "Local bots use lateral oscillation and alternating branches. No verified retail passing model."
+    }
+  },
+  {
+    "id": "PK01",
+    "title": "Pickup cycle",
+    "source": "M Pickups",
+    "owner": "sim.ts",
+    "steps": "Cross the first five pickup locations in isolation, alternating lateral positions +2 and −2.",
+    "expected": "Observe one weapon upgrade, a one second speed boost, 1000 points, Quick Mount and a full stamina refill. Energy leaves bottles unchanged.",
+    "command": "npm run validate",
+    "priority": "P2",
+    "checks": [
+      "core",
+      "economy"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "All local effects triggered. Reference extra points also affect energy and combat."
+    }
+  },
+  {
+    "id": "PK02",
+    "title": "Quick Mount",
+    "source": "M Quick Mount",
+    "owner": "sim.ts",
+    "steps": "Acquire protection before a failed landing, a wall and a reset. Record downtime and meter changes.",
+    "expected": "Reference remount shortens crash recovery. Establish applicable crash types separately.",
+    "command": "npm run validate",
+    "priority": "P2",
+    "checks": [
+      "core",
+      "economy"
+    ],
+    "history": {
+      "status": "Review",
+      "actual": "Save prevented a pose bail at all five ranks. Wall and reset consumption still need separate review."
+    }
+  },
+  {
+    "id": "PK03",
+    "title": "Pickup editor",
+    "source": "M Using the Pickup Editor",
+    "owner": "sim.ts",
+    "steps": "Place, change, remove and reload a pickup layout. Compare with standard placement.",
+    "expected": "Reference supports optional custom layouts and storage.",
+    "command": "",
+    "priority": "P2",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "Local locations are procedural."
+    }
+  },
+  {
+    "id": "RC01",
+    "title": "Clock and results",
+    "source": "M Timer",
+    "owner": "sim.ts",
+    "steps": "Finish ahead of another rider. Advance three seconds then continue after race completion.",
+    "expected": "First clock stays fixed as others run. Completed state stops advancing.",
+    "command": "node regression.js",
+    "priority": "P1",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Local timing and frozen state passed."
+    }
+  },
+  {
+    "id": "RC02",
+    "title": "Black Diamond",
+    "source": "M Black Diamond Trails",
+    "owner": "sim.ts",
+    "steps": "Compare marked difficult route with bypass and inspect entry, exit and point change.",
+    "expected": "Reference marks difficult sections and pays route bonuses.",
+    "command": "",
+    "priority": "P1",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "Local 435 m gate awards distance crossing. No equivalent trail classification found."
+    }
+  },
+  {
+    "id": "RC03",
+    "title": "Cooperative finish window",
+    "source": "L tick",
+    "owner": "sim.ts",
+    "steps": "Separate human finish times by 20 and 20.02 seconds.",
+    "expected": "Team bonus applies only to first pair.",
+    "command": "node test.js",
+    "priority": "P1",
+    "checks": [
+      "core"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Both local boundaries passed."
+    }
+  },
+  {
+    "id": "RC04",
+    "title": "Race formats",
+    "source": "M Single Player",
+    "owner": "sim.ts",
+    "steps": "Trace menu access and victory condition for freeride, technical downhill, mountain cross and freestyle.",
+    "expected": "Distinguish time, place and objective completion by format.",
+    "command": "",
+    "priority": "P1",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "Local short and long descents share one track system."
+    }
+  },
+  {
+    "id": "RC05",
+    "title": "Time trial and training",
+    "source": "M Time Trials",
+    "owner": "sim.ts",
+    "steps": "Select solo instruction or race against personal and developer records. Repeat after improvement.",
+    "expected": "Separate lesson completion and stored targets from normal racing.",
+    "command": "",
+    "priority": "P1",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "No dedicated training or record trial found."
+    }
+  },
+  {
+    "id": "RC06",
+    "title": "Arena and slalom",
+    "source": "M Multiplayer",
+    "owner": "sim.ts",
+    "steps": "Look for arena combat, scored jump attempts, flagged slalom and opponent-free races.",
+    "expected": "Each requires separate scoring or gate rules.",
+    "command": "",
+    "priority": "P1",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "Online race and coop do not supply these formats."
+    }
+  },
+  {
+    "id": "PR01",
+    "title": "Campaign",
+    "source": "M Career",
+    "owner": "public/index.html",
+    "steps": "Finish at different positions in specialized and combined careers. Check credits, qualification and relaunch.",
+    "expected": "Reference progression depends on event and place, with a 24-event combined path.",
+    "command": "",
+    "priority": "P2",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "No local campaign state."
+    }
+  },
+  {
+    "id": "PR02",
+    "title": "Shop and riders",
+    "source": "M Bike Upgrades",
+    "owner": "public/index.html",
+    "steps": "Compare affordable and unaffordable purchases, trade-in, bike restrictions and rider unlocks.",
+    "expected": "Cash, equipment, handling and eligibility should remain consistent after reload.",
+    "command": "",
+    "priority": "P2",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "No persistent local equipment or rider economy."
+    }
+  },
+  {
+    "id": "PR03",
+    "title": "Arcade and tournament",
+    "source": "M Arcade",
+    "owner": "public/index.html",
+    "steps": "Inspect series standings, rank, prize carryover and saved custom series.",
+    "expected": "Original supports a 13-event arcade path and unlockable custom competition.",
+    "command": "",
+    "priority": "P2",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "Rematches start a fresh local race."
+    }
+  },
+  {
+    "id": "VI01",
+    "title": "Field and shadow treatment",
+    "source": "T 045 lines 27–40",
+    "owner": "public/art.js",
+    "steps": "At gate and takeoff compare filtered and raw enlargement. Inspect tire contact and shadow displacement.",
+    "expected": "Readability and contact cues survive scaling. Keep stylistic differences separate.",
+    "command": "",
+    "priority": "P2",
+    "checks": [],
+    "history": {
+      "status": "Review",
+      "actual": "Gate and moving rider captures available. Filter toggle needs live comparison."
+    }
+  },
+  {
+    "id": "VI02",
+    "title": "Course visibility",
+    "source": "T 162 lines 85–90",
+    "owner": "public/view.js",
+    "steps": "Draw nine fixed scenes on the long course. Inspect the 544 m forks and 1250 m cave.",
+    "expected": "Renderer reports no errors. Rider and immediate paths remain visible in inspected views.",
+    "command": "node sectors.js",
+    "priority": "P2",
+    "checks": [],
+    "history": {
+      "status": "Passed",
+      "actual": "Nine captures produced. Fork paths and cave ramp visible in the two reviewed stills."
+    }
+  },
+  {
+    "id": "VI03",
+    "title": "Camera tracking",
+    "source": "M Views",
+    "owner": "public/view.js",
+    "steps": "Follow both sides of the platform continuously through contact and recovery. Repeat near cave walls.",
+    "expected": "Record frames where terrain obscures the rider or landing zone and time until clearance.",
+    "command": "npm run validate -- --release",
+    "priority": "P2",
+    "checks": [
+      "browser"
+    ],
+    "history": {
+      "status": "Review",
+      "actual": "Still frames cannot establish continuous clearance."
+    }
+  },
+  {
+    "id": "VI04",
+    "title": "View options",
+    "source": "M Views",
+    "owner": "public/view.js",
+    "steps": "Cycle camera, rear look and two-player screen orientation during a race.",
+    "expected": "Reference offers view switching and local split orientation.",
+    "command": "",
+    "priority": "P2",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "No matching camera switch or shared display mode found."
+    }
+  },
+  {
+    "id": "VI05",
+    "title": "Live frame pacing",
+    "source": "L draw",
+    "owner": "public/view.js",
+    "steps": "On target hardware compare a 60 s full-field run with and without the display filter. Record frame intervals and long stalls.",
+    "expected": "Report median and tail latency alongside hardware and resolution. Inspect dropped inputs.",
+    "command": "",
+    "priority": "P2",
+    "checks": [],
+    "history": {
+      "status": "Review",
+      "actual": "Software browser timings excluded from hardware claims."
+    }
+  },
+  {
+    "id": "UI01",
+    "title": "Start and instruments",
+    "source": "M Race Screen",
+    "owner": "public/game.js",
+    "steps": "Start Solo from the menu, pedal beyond countdown and capture live play.",
+    "expected": "Course, position, clock, weapon and speed must be legible during riding.",
+    "command": "node visuals.js",
+    "priority": "P2",
+    "checks": [
+      "startup"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Live 800 by 600 image shows timer, speed, rank, weapon and subtitles."
+    }
+  },
+  {
+    "id": "UI02",
+    "title": "Pause and settings",
+    "source": "M Pause Menu",
+    "owner": "public/game.js",
+    "steps": "During solo play inspect pause, objective review, move history, control setup and resume.",
+    "expected": "Reference offers pause options and trick history.",
+    "command": "",
+    "priority": "P2",
+    "checks": [],
+    "history": {
+      "status": "Gap",
+      "actual": "Local Escape leaves. No equivalent pause workflow found."
+    }
+  },
+  {
+    "id": "AU01",
+    "title": "Mix and persistence",
+    "source": "L sound",
+    "owner": "public/sound.js",
+    "steps": "Start playback, exercise commentary priority, ducking, mute, saved volumes and line coverage.",
+    "expected": "Levels recover after speech. Mute and saved volume remain consistent.",
+    "command": "npm run test:audio",
+    "priority": "P2",
+    "checks": [
+      "audio"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Audio suite passed including 104 local voice lines. Human intelligibility ungraded."
+    }
+  },
+  {
+    "id": "AU02",
+    "title": "Fallback and recovery",
+    "source": "L commentary",
+    "owner": "public/sound.js",
+    "steps": "Trigger wall collision and reset under live, muted and classic settings. Request unknown cue then pedal.",
+    "expected": "Recovery happens, position advances and no browser errors occur.",
+    "command": "npm run test:repairs",
+    "priority": "P2",
+    "checks": [
+      "repairs"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "Six recovery scenarios passed."
+    }
+  },
+  {
+    "id": "MP01",
+    "title": "Race agreement",
+    "source": "L server",
+    "owner": "server.js",
+    "steps": "Run four clients with staggered controls in race and coop at both lengths.",
+    "expected": "Clients agree on impact records, finishes and scores, then start a rematch and handle departure.",
+    "command": "npm run validate -- --release",
+    "priority": "P1",
+    "checks": [
+      "completion",
+      "handover"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "All four combinations passed score, time, event, rematch and departure assertions."
+    }
+  },
+  {
+    "id": "MP02",
+    "title": "Room startup",
+    "source": "L server",
+    "owner": "server.js",
+    "steps": "Open a host and three invited browser tabs. Start as host and pedal.",
+    "expected": "All four clients leave the lobby and render a race.",
+    "command": "npm run validate -- --release",
+    "priority": "P1",
+    "checks": [
+      "core",
+      "rooms"
+    ],
+    "history": {
+      "status": "Passed",
+      "actual": "All four tabs left the lobby. Host view captured."
+    }
+  },
+  {
+    "id": "MP03",
+    "title": "Host succession",
+    "source": "L server",
+    "owner": "server.js",
+    "steps": "Disconnect the host before start and again midrace. Attempt rematch as the next connected player.",
+    "expected": "One new host can start. No ghost input from the departed rider.",
+    "command": "npm run validate -- --release",
+    "priority": "P1",
+    "checks": [
+      "handover"
+    ],
+    "history": {
+      "status": "Review",
+      "actual": "Host selection is dynamic. Midrace handover not independently verified."
+    }
+  },
+  {
+    "id": "MP04",
+    "title": "Team boost",
+    "source": "L tick",
+    "owner": "sim.ts",
+    "steps": "Use Q with one bottle while a teammate is down. Hold, release and retry at zero.",
+    "expected": "Spend once, boost humans, shorten recovery and reject an empty retry.",
+    "command": "npm run validate",
+    "priority": "P1",
+    "checks": [
+      "field",
+      "handover",
+      "rooms",
+      "economy"
+    ],
+    "history": {
+      "status": "Review",
+      "actual": "One bottle boosted both simulated riders. Holding or retrying at zero produced no second burst. Downed recovery and remote presentation remain open."
+    }
+  },
+  {
+    "id": "AI04",
+    "title": "Protection through recovery",
+    "source": "L Combat",
+    "owner": "sim.ts",
+    "steps": "Trigger stagger and knockdown. Probe actual target selection 269, 299, 300 and 301 ticks after impact.",
+    "expected": "Eligible at tick 300 when other conditions allow it. Lava can burn after ordinary recovery protection expires.",
+    "checks": [
+      "fairness"
+    ],
+    "priority": "P1",
+    "command": "npm run validate"
+  },
+  {
+    "id": "MX01",
+    "title": "Dodge beside a platform",
+    "source": "L Combined",
+    "owner": "tests/integration/approach.js",
+    "steps": "Use a controlled opponent near 529 m. Branch into clear, slide, wall, direct hit, late turn and jump. Compare a no-throw run.",
+    "expected": "Launch, warning, contact, reward, recovery and return of control must agree with the branch.",
+    "checks": [
+      "encounter",
+      "browser"
+    ],
+    "priority": "P1",
+    "command": "npm run validate"
+  },
+  {
+    "id": "QA01",
+    "title": "Proof of detection",
+    "source": "L Engineering",
+    "owner": "tests/faults.js",
+    "steps": "Run isolated changes to steering, landing, contact, attacks, visibility and result freshness.",
+    "expected": "Require each deliberate fault to trip the intended assertion.",
+    "checks": [
+      "faults",
+      "browser"
+    ],
+    "priority": "P1",
+    "command": "npm run validate"
+  },
+  {
+    "id": "IN08",
+    "title": "First solo tutorial",
+    "source": "L Milestone 4",
+    "owner": "public/lessons.js",
+    "steps": "Check a countdown tap and release, successful actions, remapped keys, incoming danger, skip, reload and restart.",
+    "expected": "One relevant prompt appears until the action is learned. No coaching in multiplayer or training.",
+    "command": "npm run validate",
+    "priority": "P0",
+    "checks": [
+      "core",
+      "browser"
+    ]
+  },
+  {
+    "id": "TR10",
+    "title": "Training and catalogue",
+    "source": "L Milestone 4",
+    "owner": "public/training.js",
+    "steps": "Practice all 12 moves, replay stored inputs, mistime release and disable meter assistance.",
+    "expected": "A fresh attempt lands each target. Replay matches the final state exactly. Late release loses the chain and empty charge prevents Signature.",
+    "command": "npm run validate",
+    "priority": "P0",
+    "checks": [
+      "core",
+      "browser"
+    ]
+  }
+]

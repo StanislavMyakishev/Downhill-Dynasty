@@ -1,0 +1,27 @@
+{
+  "name": "downhill-dynasty",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "validate": "node tests/validate.js",
+    "test": "node tests/multiplayer/alpha.js && node tests/airframe.js && node input-test.js && node tests/training.js && node validation-test.js && node physics-test.js && node checkpoint-test.js && node regression.js && node test.js",
+    "build": "tsc sim.ts --target es2022 --module es2022 --outDir public && node prepare.js",
+    "start": "node server.js",
+    "regression": "node regression.js",
+    "test:audio": "node commentary-test.js && node audio-test.js",
+    "test:repairs": "node runtime-test.js && TEST_ONLY=1 node repair-review.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.175.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1",
+    "typescript": "5.8"
+  },
+  "type": "module"
+}
