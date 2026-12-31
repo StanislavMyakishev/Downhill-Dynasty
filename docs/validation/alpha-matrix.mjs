@@ -7,7 +7,7 @@ import {setTimeout as wait} from "node:timers/promises";
 import {split} from "../../public/sim.js";
 import {readFileSync} from "node:fs";
 const remote=process.env.DYNASTY_VALIDATE_RENDER==="1";
-const access=remote?readFileSync(0,"utf8").trim():randomBytes(24).toString("hex"), origin=remote?"https://downhill-dynasty-awx2.onrender.com":"https://alpha.invalid";
+const access=remote?readFileSync(0,"utf8").trim():randomBytes(24).toString("hex"), origin=remote?"https://downhill-dynasty-frankfurt.onrender.com":"https://alpha.invalid";
 if(!remote)Object.assign(process.env,{DYNASTY_ORIGIN:origin,DYNASTY_HOST_KEY:access,DYNASTY_ROOMS:"12"});
 async function game(url,mode,end,size){
  const all=[], started=Date.now();
